@@ -158,11 +158,14 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 **Revised section fields & permissions**
 - `personal`: `fullNameAr`, `fullNameEn` (canonical from `user.name`, read-only), then **paired
   read-only groups** — `roomNumber` + `flatNumber` side-by-side and `email` + `phone` side-by-side
-  (all from the canonical `user` record; phone is required at student registration), then `passport`,
-  `passportExpiryDate`, `iqamaExpiryDate` (**office roles only** — students cannot change them;
-  `validateSection()` drops them for `actorRole === "student"` and `validatePartialSection()` rejects
-  them for students), plus universityStudentId, birthDate, gender, nationality, universityEmail and
-  emergency contacts. Arabic placeholders throughout.
+  (all from the canonical `user` record; phone is required at student registration), then a
+  **side-by-side pair** of `passportExpiryDate` + `iqamaExpiryDate` followed by `passport`
+  (**office roles only** — students cannot change them; `validateSection()` drops them for
+  `actorRole === "student"` and `validatePartialSection()` rejects them for students), plus
+  universityStudentId, birthDate, gender, nationality, universityEmail and emergency contacts.
+  Expiry dates are always rendered through `formatDate()` (DD/MM/YYYY) — never raw ISO strings.
+  **`passport` is only `trim()`ed on server and client — exact letter casing is preserved**
+  (e.g. `A05879464` stays `A05879464`); no `.toLowerCase()` normalization remains.
 - **Permanently removed from personal info:** `الديانة` (religion), `الحالة الاجتماعية` (marital
   status), `العنوان التفصيلي في بلد الطالب` (detailedAddress) and the duplicate `البريد الشخصي`
   (personalEmail). Removed from types, meta/UI, server validators and DB writes; writes use `$unset`
@@ -228,7 +231,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `utils/validation.js` — `validateStudent()` now requires `phone` at registration.
 - `utils/studentDetailsValidation.js` — exports `OFFICE_EDITABLE_FIELDS = PASSPORT_FIELDS`;
   `validatePartialSection()` rejects any non-passport field for office actors and passport fields
-  for student actors.
+  for student actors. `normalizePassport()` trims only (no lowercasing).
 - `utils/studentDetailsValidation.js` — four sections; `PASSPORT_FIELDS` blocked for `student`,
   `fullNameEn`/`phone` canonical, `grade`/`progressSystem` enums, required skill tags;
   `OBSOLETE_DETAIL_FIELDS` (religion, maritalStatus, detailedAddress, personalEmail) silently
@@ -332,9 +335,9 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   selector with «أخرى» custom box; progress unit labels.
 - `shared/FormFields.tsx` — added `GradeField` and `UniversityField` (both with «أخرى» custom
   inputs) and `ReadOnlyField`.
-- `shared/StudentEditModal.tsx` — **office-only fields only**: Passport Number / Passport Expiry /
-  Iqama Expiry editable, plus read-only name/email/room/flat context; no section selector and no
-  student-owned fields. PATCHes `{ section: "personal", fields: { passport, ... } }`.
+- `shared/StudentEditModal.tsx` — **office-only fields only**: Passport Expiry + Iqama Expiry paired
+  side-by-side, Passport Number below them (full-width); plus read-only name/email/room/flat context.
+  No section selector or student-owned fields. PATCHes `{ section: "personal", fields: { passport, ... } }`.
 - `shared/StudentDetailsViewer.tsx` — read-only full student file (all four student sections),
   canonical fields inline, grade + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.

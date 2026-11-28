@@ -126,15 +126,7 @@ export default function StudentEditModal({
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TextField
-                name="office-passport"
-                label="رقم الجواز / الهوية"
-                ltr
-                required
-                value={values.passport}
-                onChange={(value) => setValues((current) => ({ ...current, passport: value }))}
-                placeholder="مثال: A12345678"
-              />
+              {/* Expiry dates paired side-by-side on desktop/tablet. */}
               <TextField
                 name="office-passport-expiry"
                 label="تاريخ انتهاء الجواز"
@@ -153,6 +145,17 @@ export default function StudentEditModal({
                 value={values.iqamaExpiryDate}
                 onChange={(value) => setValues((current) => ({ ...current, iqamaExpiryDate: value }))}
               />
+              <div className="sm:col-span-2">
+                <TextField
+                  name="office-passport"
+                  label="رقم الجواز / الهوية"
+                  ltr
+                  required
+                  value={values.passport}
+                  onChange={(value) => setValues((current) => ({ ...current, passport: value }))}
+                  placeholder="مثال: A05879464 — تُحفظ الحروف كما كُتبت"
+                />
+              </div>
             </div>
 
             {error && <FormMessage text={error} tone="error" />}

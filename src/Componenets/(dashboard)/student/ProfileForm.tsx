@@ -14,6 +14,7 @@ import {
 } from "@/lib/studentDetailsMeta";
 import type { StudentProfileSectionKey } from "@/lib/types/studentDetails";
 import WamyLoader from "@/Componenets/shared/WamyLoader";
+import { formatDate } from "@/lib/format";
 import { useDashboardUser } from "../shared/DashboardShell";
 import {
   FormMessage,
@@ -170,7 +171,9 @@ export default function ProfileForm() {
     if (locked) {
       const value = field.readOnly && field.source
         ? accountFields?.[field.source]
-        : sectionValuesState[field.name];
+        : field.type === "date"
+          ? formatDate(sectionValuesState[field.name])
+          : sectionValuesState[field.name];
       return (
         <ReadOnlyField
           key={field.name}

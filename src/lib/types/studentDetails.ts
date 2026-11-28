@@ -26,7 +26,7 @@ export interface BaseStudentDetailCollection {
 export interface StudentPersonalInfo extends BaseStudentDetailCollection {
   fullNameAr: string; // الاسم الكامل (عربي)
   fullNameEn: string; // مأخوذ من سجل المستخدم (للقراءة فقط)
-  passport: string; // رقم الجواز / الهوية (normalized trim().toLowerCase()) — office roles only
+  passport: string; // رقم الجواز / الهوية (trim only — exact casing preserved) — office roles only
   passportExpiryDate: Date | string; // office roles only
   iqamaExpiryDate: Date | string; // office roles only
   universityStudentId: string;
