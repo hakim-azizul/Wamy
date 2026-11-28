@@ -1,6 +1,10 @@
 "use client";
 
-import type { FieldMeta, SelectOption } from "@/lib/studentDetailsMeta";
+import {
+  GRADE_OPTIONS,
+  type FieldMeta,
+  type SelectOption,
+} from "@/lib/studentDetailsMeta";
 
 const INPUT_CLASS =
   "w-full rounded-xl border border-[#D5C9AE] bg-white px-4 py-2.5 text-sm text-[#1E4831] outline-none transition-colors placeholder:text-[#657F71] focus:border-[#1E4831] focus:ring-2 focus:ring-[#1E4831]/15";
@@ -102,6 +106,46 @@ export function MetaField({
       value={value}
       onChange={onChange}
     />
+  );
+}
+
+/** Egyptian grade selector with a free-text box revealed for «أخرى». */
+export function GradeField({
+  value,
+  onChange,
+  required = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+}) {
+  const fixed = GRADE_OPTIONS.slice(0, 3).some((option) => option.value === value);
+  const isOther = !fixed && Boolean(value);
+  const selectValue = isOther || value === "أخرى" ? "أخرى" : value;
+
+  return (
+    <div className="space-y-2">
+      <select
+        required={required}
+        value={selectValue}
+        onChange={(event) => onChange(event.target.value)}
+        className={INPUT_CLASS}
+      >
+        <option value="">اختر التقدير</option>
+        {GRADE_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
+      </select>
+      {selectValue === "أخرى" && (
+        <input
+          required={required}
+          value={isOther ? value : ""}
+          onChange={(event) => onChange(event.target.value || "أخرى")}
+          placeholder="اكتب التقدير مثل: جيد جدا مع مرتبة الشرف"
+          className={INPUT_CLASS}
+        />
+      )}
+    </div>
   );
 }
 

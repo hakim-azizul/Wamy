@@ -3,6 +3,7 @@
 import {
   formatFieldValue,
   STUDENT_DETAIL_SECTIONS,
+  type FieldMeta,
 } from "@/lib/studentDetailsMeta";
 import type { StudentFullDetailsBundle } from "@/lib/types/studentDetails";
 
@@ -13,12 +14,34 @@ export default function StudentDetailsViewer({
   bundle: StudentFullDetailsBundle;
   showCompletion?: boolean;
 }) {
+  const total = STUDENT_DETAIL_SECTIONS.length;
   const completed =
     bundle.completionSummary?.completedSections ??
     STUDENT_DETAIL_SECTIONS.filter(
-      (section) =>
-        (bundle[section.key] as { isCompleted?: boolean } | null)?.isCompleted,
+      (section) => (bundle[section.key] as { isCompleted?: boolean } | null)?.isCompleted,
     ).length;
+
+  function fieldValue(field: FieldMeta, doc: Record<string, unknown>): string {
+    if (field.readOnly && field.source) {
+      const value = bundle.user?.[field.source];
+      return value ? String(value) : "—";
+    }
+    let text = formatFieldValue(field, doc[field.name]);
+    if (
+      (field.name === "completedCredits" || field.name === "remainingCredits") &&
+      doc.progressSystem === "term" &&
+      text !== "—"
+    ) {
+      text = `${text} ترم`;
+    } else if (
+      (field.name === "completedCredits" || field.name === "remainingCredits") &&
+      doc.progressSystem === "hours" &&
+      text !== "—"
+    ) {
+      text = `${text} ساعة`;
+    }
+    return text;
+  }
 
   return (
     <div className="space-y-6">
@@ -26,35 +49,9 @@ export default function StudentDetailsViewer({
         <div className="flex items-center justify-between rounded-2xl border border-[#1E4831]/20 bg-[#DCE6E0] px-5 py-4">
           <span className="text-sm font-bold text-[#1E4831]">اكتمال الملف الشخصي</span>
           <span className="rounded-full border border-[#1E4831]/20 bg-white px-4 py-1.5 text-sm font-extrabold text-[#1E4831]">
-            {completed}/5
+            {completed}/{total}
           </span>
         </div>
-      )}
-
-      {bundle.user && (
-        <section className="rounded-2xl border border-[#1E4831]/20 bg-[#DCE6E0]/50 p-6 shadow-sm">
-          <h2 className="mb-5 border-b border-[#1E4831]/20 pb-3 text-lg font-extrabold text-[#1E4831]">
-            بيانات الحساب ( Better Auth user )
-          </h2>
-          <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-            {[
-              { label: "الاسم", value: bundle.user.name, ltr: false },
-              { label: "البريد الإلكتروني", value: bundle.user.email, ltr: true },
-              { label: "رقم الغرفة", value: bundle.user.roomNumber, ltr: true },
-              { label: "رقم الشقة", value: bundle.user.flatNumber, ltr: true },
-            ].map((row) => (
-              <div
-                key={row.label}
-                className="flex items-center justify-between gap-4 border-b border-[#D5C9AE]/60 pb-2"
-              >
-                <dt className="text-xs font-semibold text-[#3E5E4D]">{row.label}</dt>
-                <dd dir={row.ltr ? "ltr" : undefined} className="text-sm font-bold text-[#1E4831]">
-                  {row.value || "—"}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
       )}
 
       {STUDENT_DETAIL_SECTIONS.map((section) => {
@@ -93,7 +90,7 @@ export default function StudentDetailsViewer({
                       dir={field.ltr ? "ltr" : undefined}
                       className="max-w-[60%] text-left text-sm font-bold text-[#1E4831]"
                     >
-                      {formatFieldValue(field, doc[field.name])}
+                      {fieldValue(field, doc)}
                     </dd>
                   </div>
                 ))}

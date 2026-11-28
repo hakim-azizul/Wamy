@@ -63,7 +63,7 @@ export type UsersResponse = { users: IUser[] };
 export type StudentDetailsBundleResponse = StudentFullDetailsBundle;
 export type SectionSaveResponse = {
   section: Record<string, unknown> & { _id?: string; userId?: string; isCompleted?: boolean };
-  completionSummary: { completedSections: number; totalSections: 5 };
+  completionSummary: { completedSections: number; totalSections: 4 };
 };
 export type ScoreTransactionsResponse = { transactions: ScoreTransaction[]; count: number };
 export type ScoreAdjustResponse = { transaction: ScoreTransaction; student: IUser };

@@ -34,7 +34,7 @@ native MongoDB driver). Keep it updated after every milestone. Do NOT create `wa
 |---|---|---|---|
 | `manager` | only `supervisor` | all users; any student's CV; student `score`; PATCH any student detail; adjust scores; all score history | `supervisor` + `student` (never manager/self) |
 | `supervisor` | only `student` (lightweight) | only students; any student's CV; PATCH any student detail; adjust scores; all score history | `student` only (never supervisor/manager/self) |
-| `student` | nothing | only own account + own 5-section bundle (PUT); own score history only | nobody (403) |
+| `student` | nothing | own account + own 4-section bundle (PUT; passport/iqama fields blocked); own score history | nobody (403) |
 
 `status` is `active | suspended` (default `active`); `createdBy` is the creator's **name**.
 `score?`, `roomNumber?`, `flatNumber?` exist ONLY on student docs. Never require, send, validate,
@@ -139,11 +139,30 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   uses `shrink-0`; the reason alone truncates, so negative (`خصم`) logs with a severity badge still
   fit on one line. Newest-to-oldest order and severity color coding are unchanged.
 
-### Five modular student detail collections (unique `userId` index each)
+### Four modular student detail collections (unique `userId` index each)
 `student_personal_info` (`personal`), `student_academic_info` (`academic`),
-`student_skills_talents` (`skills`), `student_achievements` (`achievements`),
-`student_additional_info` (`additional`). Common fields: `_id`, `userId`, `isCompleted`,
-`createdAt`, `updatedAt`. Passport normalized `.trim().toLowerCase()` server-side.
+`student_skills_talents` (`skills`), `student_achievements` (`achievements`).
+The former fifth section (`student_additional_info` / `additional`) was **removed** from schemas,
+types, navigation, UI, validation and payloads; completion is now `/4`.
+Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
+
+**Revised section fields & permissions**
+- `personal`: `fullNameAr`, `fullNameEn` (canonical from `user.name`, read-only), read-only canonical
+  `email`/`roomNumber`/`flatNumber` rendered inline, `passport`, `passportExpiryDate`,
+  `iqamaExpiryDate` (**office roles only** — students cannot change them; `validateSection()` drops
+  them for `actorRole === "student"` and `validatePartialSection()` rejects them for students),
+  plus universityStudentId, birthDate, gender, nationality, religion, maritalStatus, address,
+  phone, personalEmail, universityEmail, emergency contacts. Arabic placeholders throughout.
+- `academic`: `universityName` **first** (before `faculty`), `faculty`, `department`, `currentLevel`,
+  `currentSemester`, `grade` (ممتاز / جيد جدا / جيد / أخرى + custom text box), `progressSystem`
+  (`hours`=ساعة / `term`=الترم) with completed/remaining numbers labelled by unit, dates, advisor,
+  project. `studyType`, `enrollmentStatus` and numeric `gpa` were **removed**.
+- `skills`: required `languages` (with CEFR levels in brackets), `computerAndProgrammingSkills`
+  (includes AI, required — explicitly state if unknown), `softSkills`, `artisticTalents`,
+  `sportsTalents` (required, guidance when none), `hobbiesAndInterests` (required); optional courses,
+  certificates, experience. All with helpful Arabic placeholders.
+- `achievements`: academicAwards, competitions, studentActivities, volunteering,
+  publicationsAndResearch — all with helpful Arabic placeholders.
 
 ---
 
@@ -186,7 +205,8 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   `isManagerOrSupervisor`, 404 missing student, returns updated bundle + section).
 - `services/studentDetails.js` — bundle includes canonical `user` fields; adds
   `patchStudentSection()` (partial `$set`, `null` clears, untouched fields preserved, upsert-safe).
-- `utils/studentDetailsValidation.js` — adds `validatePartialSection()` (only supplied keys
+- `utils/studentDetailsValidation.js` — four sections; `PASSPORT_FIELDS` blocked for `student`,
+  `fullNameEn` canonical, `grade`/`progressSystem` enums, required skill tags; `validatePartialSection()` (only supplied keys
   validated; rejects unknown keys and canonical user fields email/name/roomNumber/flatNumber).
 - `utils/validation.js`.
 - **`utils/tokens.js`** — **created** (replaces removed `utils/token.js`): `verifyToken()` uses
@@ -240,9 +260,13 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
 - `src/lib/types/scores.ts` — **created**: `ScoreTransaction`, `ViolationSeverity`.
 - `src/lib/scoreSystem.ts` — **created**: severity labels/options, color tone helpers,
   `SCORE_LADDER`, `currentStatus()`, `pointsToNextMilestone()`.
-- `src/lib/types/studentDetails.ts` — removed `flatNo`/`roomNo` from personal info; added
-  `StudentAccountFields` and `StudentFullDetailsBundle.user`.
-- `src/lib/studentDetailsMeta.ts` — removed editable flat/room fields from the personal section.
+- `src/lib/types/studentDetails.ts` — four sections only; removed `additional`, `studyType`,
+  `enrollmentStatus`, `gpa`; added `universityName`, `grade`, `progressSystem`;
+  `StudentAccountFields` (canonical user fields) and `StudentFullDetailsBundle.user` with
+  `totalSections: 4`.
+- `src/lib/studentDetailsMeta.ts` — four sections with `readOnly`/`source` user fields,
+  `officeOnly` passport fields, `grade` field + `GRADE_OPTIONS`, `PROGRESS_SYSTEM_OPTIONS`,
+  required skills with CEFR/AI guidance and Arabic placeholders everywhere.
 - `src/lib/useAuthStatus.ts` — **created**: lightweight navbar/footer auth state via the stored
   token and `GET /api/auth/me` (exposes `checking`, `isAuthenticated`, `role`).
 - `src/lib/deletePermissions.ts` — **created**: `canDeleteUser(actorRole, target)` mirrors server
@@ -260,7 +284,7 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   refetched so the promoted user immediately shows the `مدير` badge, with Arabic success feedback.
 - `src/lib/labels.ts`, `src/lib/format.ts`.
 - `src/lib/dashboardNav.ts` — single source of truth for the role -> route map (icons from
-  `lucide-react`), including the five student detail sections as query-param deep links.
+  `lucide-react`), including the four student detail sections as query-param deep links.
 - `src/Componenets/(dashboard)/shared/DashboardSidebar.tsx` — **responsive sidebar**: RTL fixed
   desktop rail (collapsible via chevron), mobile drawer + overlay (hamburger in header), active
   route highlighting with `usePathname()`/`useSearchParams()` (longest-href match so `/new`
@@ -275,10 +299,13 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   `border-t` above the director note in About. Vertical `py-*` spacing is preserved so sections flow
   cleanly; decorative card borders inside sections remain. Navbar `border-b`/mobile-menu `border-t`
   and Footer `border-t` (outer + copyright bar) are intentionally unchanged.
-- `student/ProfileForm.tsx` — supports `?section=<key>` deep links from the sidebar; renders
-  email/room/flat from `bundle.user` as read-only fields (`ReadOnlyField`) in personal/academic.
-- `shared/FormFields.tsx` — added `ReadOnlyField` for canonical user fields.
-- `shared/StudentDetailsViewer.tsx` — shows a read-only "بيانات الحساب" card from `bundle.user`.
+- `student/ProfileForm.tsx` — four steps with `?section=<key>` deep links; the separate account
+  summary block was removed — `fullNameEn`, email, room and flat render inline as `ReadOnlyField`;
+  passport/expiry/iqama are read-only for students and omitted from their PUT payload; grade
+  selector with «أخرى» custom box; progress unit labels.
+- `shared/FormFields.tsx` — added `GradeField` (custom «أخرى» input) and `ReadOnlyField`.
+- `shared/StudentEditModal.tsx` / `shared/StudentDetailsViewer.tsx` — office modal/reader use inline
+  canonical read-only fields (no top account block), four sections, grade + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.
 - `supervisor/CreateStudentForm.tsx` — required Room Number + Flat Number inputs; sends
   `roomNumber`/`flatNumber` in the student creation payload; no score input.
@@ -344,8 +371,8 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
 - **manager:** `/dashboard/manager/supervisors`, `/dashboard/manager/users`,
   `/dashboard/manager/students`.
 - **supervisor:** `/dashboard/supervisor/students`, `/dashboard/supervisor/students/new`.
-- **student:** `/dashboard/student/overview`, `/dashboard/student/profile`, plus five children of
-  the profile route: `?section=personal|academic|skills|achievements|additional`.
+- **student:** `/dashboard/student/overview`, `/dashboard/student/profile`, plus four children of
+  the profile route: `?section=personal|academic|skills|achievements`.
 - "العودة للموقع" (`/`) is shown to every role; logout lives in the sidebar footer.
 
 ---
@@ -363,7 +390,7 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
 | PATCH | `/api/users/:id/score` | manager | edit student top-level `score`; 400 for non-student targets |
 | PATCH | `/api/users/:id/promote` | **manager only** | promote a `supervisor` to `manager`; 403 for non-managers/self, 404 missing, 400 wrong role; returns safe user |
 | DELETE | `/api/users/:id` | manager / supervisor (RBAC matrix) | cascading delete: user + account + session + student details |
-| GET | `/api/student-details/me` | student | own 5-section bundle + completionSummary + read-only `user` fields |
+| GET | `/api/student-details/me` | student | own 4-section bundle + completionSummary + canonical `user` fields |
 | GET | `/api/student-details/:userId` | manager/supervisor (student: self only) | any student's bundle + read-only `user` fields |
 | PUT | `/api/student-details/:section` | student | upsert own section |
 | PATCH | `/api/student-details/:userId/details` | manager / supervisor | partial edit `{ section, fields }`; `null` clears, omitted keys preserved; canonical user fields rejected; returns bundle + section |
@@ -464,7 +491,7 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   both returned 200 with a matching `Access-Control-Allow-Origin`; an unknown LAN origin was 403.
   `npx tsc --noEmit` and `npm run build` still pass.
 - Sidebar milestone: `npx tsc --noEmit` and `npm run build` pass; all 11 routes still generated
-  (no new routes — the five student sections are deep links into `/dashboard/student/profile`).
+  (no new routes — the four student sections are deep links into `/dashboard/student/profile`).
 - Previous milestone: server syntax check + clean restart pass; login returns a manager with NO score
   field; `PATCH /api/users/<manager-id>/score` → 400 "Score applies only to student accounts.";
   `GET /api/users` works; `npx tsc --noEmit` and `npm run build` pass.

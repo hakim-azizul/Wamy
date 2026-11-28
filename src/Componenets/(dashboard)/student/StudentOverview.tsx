@@ -59,7 +59,9 @@ export default function StudentOverview() {
         </div>
         <div className="rounded-2xl border border-[#D5C9AE] bg-[#F9F5EC] p-6">
           <p className="text-xs font-semibold text-[#657F71]">اكتمال البيانات</p>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E4831]">{completed}/5</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#1E4831]">
+            {completed}/{bundle?.completionSummary?.totalSections ?? STUDENT_DETAIL_SECTIONS.length}
+          </p>
         </div>
       </section>
 
@@ -87,7 +89,7 @@ export default function StudentOverview() {
 
       <section className="rounded-2xl border border-[#D5C9AE] bg-[#F9F5EC] p-6 shadow-sm">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-[#1E4831]">حالة الأقسام الخمسة</h2>
+          <h2 className="text-lg font-extrabold text-[#1E4831]">حالة الأقسام الأربعة</h2>
           <Link
             href="/dashboard/student/profile"
             className="rounded-xl bg-[#1E4831] px-4 py-2 text-xs font-bold text-[#F9F5EC] transition-colors hover:bg-[#132F20]"

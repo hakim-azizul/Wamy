@@ -12,20 +12,34 @@ import {
   type SectionMeta,
 } from "@/lib/studentDetailsMeta";
 import type { StudentProfileSectionKey } from "@/lib/types/studentDetails";
-import { FormMessage, MetaField, ReadOnlyField } from "./FormFields";
+import {
+  FormMessage,
+  GradeField,
+  MetaField,
+  ReadOnlyField,
+} from "./FormFields";
 
 type FormValues = Record<string, string>;
 type SectionPayload = Record<string, unknown>;
+type Account = NonNullable<StudentDetailsBundleResponse["user"]>;
 
-function toFormValues(section: SectionMeta, doc: Record<string, unknown> | null): FormValues {
+function toFormValues(
+  section: SectionMeta,
+  doc: Record<string, unknown> | null,
+  account: Account | null,
+): FormValues {
   const result: FormValues = {};
   for (const field of section.fields) {
+    if (field.readOnly && field.source) {
+      result[field.name] = String(account?.[field.source] ?? "");
+      continue;
+    }
     const value = doc?.[field.name];
     if (field.type === "tags") {
       result[field.name] = Array.isArray(value) ? value.join(", ") : "";
     } else if (value !== null && value !== undefined) {
       result[field.name] = String(value);
-    } else if (!doc && field.type === "select" && field.required) {
+    } else if (field.type === "select" && field.required) {
       result[field.name] = field.options?.[0]?.value ?? "";
     } else {
       result[field.name] = "";
@@ -37,6 +51,7 @@ function toFormValues(section: SectionMeta, doc: Record<string, unknown> | null)
 function toPayload(section: SectionMeta, values: FormValues): SectionPayload {
   const payload: SectionPayload = {};
   for (const field of section.fields) {
+    if (field.readOnly) continue;
     const raw = values[field.name] ?? "";
     if (field.type === "tags") {
       payload[field.name] = raw.trim() === "" ? null : raw.split(/[،,]/).map((item) => item.trim()).filter(Boolean);
@@ -49,26 +64,25 @@ function toPayload(section: SectionMeta, values: FormValues): SectionPayload {
   return payload;
 }
 
-interface StudentEditModalProps {
-  userId: string;
-  bundle: StudentDetailsBundleResponse;
-  onClose: () => void;
-  onUpdated: (bundle: StudentDetailsBundleResponse) => void;
-}
-
+/** Office-role edit modal: all four sections, passport/iqama editable here. */
 export default function StudentEditModal({
   userId,
   bundle,
   onClose,
   onUpdated,
-}: StudentEditModalProps) {
+}: {
+  userId: string;
+  bundle: StudentDetailsBundleResponse;
+  onClose: () => void;
+  onUpdated: (bundle: StudentDetailsBundleResponse) => void;
+}) {
   const [sectionKey, setSectionKey] = useState<StudentProfileSectionKey>("personal");
   const [valuesBySection, setValuesBySection] = useState<Record<StudentProfileSectionKey, FormValues>>(
     () =>
       Object.fromEntries(
         STUDENT_DETAIL_SECTIONS.map((section) => [
           section.key,
-          toFormValues(section, bundle[section.key] as unknown as Record<string, unknown> | null),
+          toFormValues(section, bundle[section.key] as unknown as Record<string, unknown> | null, bundle.user ?? null),
         ]),
       ) as Record<StudentProfileSectionKey, FormValues>,
   );
@@ -96,9 +110,48 @@ export default function StudentEditModal({
     }));
   }
 
+  function renderField(field: FieldMeta) {
+    if (field.readOnly && field.source) {
+      return (
+        <ReadOnlyField
+          key={field.name}
+          label={field.label}
+          value={bundle.user?.[field.source]}
+          ltr={field.ltr}
+        />
+      );
+    }
+    if (field.type === "grade") {
+      return (
+        <div key={field.name} className="space-y-1.5">
+          <label className="block text-sm font-semibold text-[#1E4831]">
+            {field.label}{field.required && <span className="mr-1 text-[#DE2F2C]">*</span>}
+          </label>
+          <GradeField
+            value={values[field.name] ?? ""}
+            onChange={(value) => setValue(field, value)}
+            required={field.required}
+          />
+        </div>
+      );
+    }
+    return (
+      <MetaField
+        key={field.name}
+        meta={field}
+        value={values[field.name] ?? ""}
+        onChange={(value) => setValue(field, value)}
+      />
+    );
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (values.grade === "أخرى") {
+      setError("اكتب التقدير في الخانة المخصصة لـ«أخرى».");
+      return;
+    }
     setBusy(true);
     try {
       const updated = await apiFetch<StudentDetailsBundleResponse>(
@@ -145,7 +198,7 @@ export default function StudentEditModal({
             onClick={onClose}
             disabled={busy}
             aria-label="إغلاق"
-            className="cursor-pointer rounded-lg p-1.5 text-[#657F71] transition-colors hover:bg-[#DCE6E0] hover:text-[#1E4831] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-lg p-1.5 text-[#657F71] transition-colors hover:bg-[#DCE6E0] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -169,27 +222,10 @@ export default function StudentEditModal({
               </select>
             </div>
 
-            {bundle.user && (
-              <div className="rounded-xl border border-dashed border-[#B9A988] bg-[#F4EFE2] p-4">
-                <p className="mb-3 text-xs font-bold text-[#657F71]">
-                  بيانات الحساب — للقراءة فقط (لا تُعدّل من هنا)
-                </p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <ReadOnlyField label="البريد الإلكتروني" value={bundle.user.email} ltr />
-                  <ReadOnlyField label="رقم الغرفة" value={bundle.user.roomNumber} ltr />
-                  <ReadOnlyField label="رقم الشقة" value={bundle.user.flatNumber} ltr />
-                </div>
-              </div>
-            )}
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {section.fields.map((field) => (
                 <div key={field.name} className={field.type === "textarea" ? "sm:col-span-2" : undefined}>
-                  <MetaField
-                    meta={field}
-                    value={values[field.name] ?? ""}
-                    onChange={(value) => setValue(field, value)}
-                  />
+                  {renderField(field)}
                 </div>
               ))}
             </div>

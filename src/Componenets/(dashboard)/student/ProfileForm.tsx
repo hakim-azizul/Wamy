@@ -9,24 +9,40 @@ import {
 } from "@/lib/api/api-client";
 import {
   STUDENT_DETAIL_SECTIONS,
+  type FieldMeta,
   type SectionMeta,
 } from "@/lib/studentDetailsMeta";
 import type { StudentProfileSectionKey } from "@/lib/types/studentDetails";
 import WamyLoader from "@/Componenets/shared/WamyLoader";
-import { FormMessage, MetaField, ReadOnlyField } from "../shared/FormFields";
+import { useDashboardUser } from "../shared/DashboardShell";
+import {
+  FormMessage,
+  GradeField,
+  MetaField,
+  ReadOnlyField,
+} from "../shared/FormFields";
 
 type FormValues = Record<string, string>;
 type ValuesBySection = Record<StudentProfileSectionKey, FormValues>;
+type Account = NonNullable<StudentDetailsBundleResponse["user"]>;
 
-function sectionValues(section: SectionMeta, doc: Record<string, unknown> | null): FormValues {
+function sectionValues(
+  section: SectionMeta,
+  doc: Record<string, unknown> | null,
+  account: Account | null,
+): FormValues {
   const result: FormValues = {};
   for (const field of section.fields) {
+    if (field.readOnly && field.source) {
+      result[field.name] = String(account?.[field.source] ?? "");
+      continue;
+    }
     const value = doc?.[field.name];
     if (field.type === "tags") {
       result[field.name] = Array.isArray(value) ? value.join(", ") : "";
     } else if (value !== null && value !== undefined) {
       result[field.name] = String(value);
-    } else if (!doc && field.type === "select" && field.required) {
+    } else if (field.type === "select" && field.required) {
       result[field.name] = field.options?.[0]?.value ?? "";
     } else {
       result[field.name] = "";
@@ -35,23 +51,28 @@ function sectionValues(section: SectionMeta, doc: Record<string, unknown> | null
   return result;
 }
 
-function emptyValues(): ValuesBySection {
+function emptyValues(account: Account | null): ValuesBySection {
   return Object.fromEntries(
-    STUDENT_DETAIL_SECTIONS.map((section) => [section.key, sectionValues(section, null)]),
+    STUDENT_DETAIL_SECTIONS.map((section) => [
+      section.key,
+      sectionValues(section, null, account),
+    ]),
   ) as ValuesBySection;
 }
 
-function toPayload(section: SectionMeta, values: FormValues): Record<string, unknown> {
+function toPayload(
+  section: SectionMeta,
+  values: FormValues,
+  office: boolean,
+): Record<string, unknown> {
   const payload: Record<string, unknown> = {};
   for (const field of section.fields) {
+    if (field.readOnly || (field.officeOnly && !office)) continue;
     const raw = values[field.name] ?? "";
     if (field.type === "tags") {
-      payload[field.name] = raw
-        .split(/[،,]/)
-        .map((item) => item.trim())
-        .filter(Boolean);
+      payload[field.name] = raw.trim() === "" ? null : raw.split(/[،,]/).map((item) => item.trim()).filter(Boolean);
     } else if (field.type === "number") {
-      payload[field.name] = raw === "" ? null : Number(raw);
+      payload[field.name] = raw.trim() === "" ? null : Number(raw);
     } else {
       payload[field.name] = raw;
     }
@@ -61,18 +82,19 @@ function toPayload(section: SectionMeta, values: FormValues): Record<string, unk
 
 export default function ProfileForm() {
   const searchParams = useSearchParams();
+  const actor = useDashboardUser();
   const sectionParam = searchParams.get("section");
+  const office = actor?.role === "manager" || actor?.role === "supervisor";
   const [active, setActive] = useState(0);
-  const [values, setValues] = useState<ValuesBySection>(emptyValues);
+  const [values, setValues] = useState<ValuesBySection>(() => emptyValues(null));
+  const [accountFields, setAccountFields] = useState<Account | null>(null);
   const [completed, setCompleted] = useState<Record<StudentProfileSectionKey, boolean>>({
     personal: false,
     academic: false,
     skills: false,
     achievements: false,
-    additional: false,
   });
   const [completion, setCompletion] = useState(0);
-  const [accountFields, setAccountFields] = useState<StudentDetailsBundleResponse["user"]>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -83,12 +105,13 @@ export default function ProfileForm() {
     apiFetch<StudentDetailsBundleResponse>("/api/student-details/me")
       .then((bundle) => {
         if (!mounted) return;
-        setAccountFields(bundle.user ?? null);
+        const account = bundle.user ?? null;
+        setAccountFields(account);
         setValues(
           Object.fromEntries(
             STUDENT_DETAIL_SECTIONS.map((section) => [
               section.key,
-              sectionValues(section, bundle[section.key] as unknown as Record<string, unknown> | null),
+              sectionValues(section, bundle[section.key] as unknown as Record<string, unknown> | null, account),
             ]),
           ) as ValuesBySection,
         );
@@ -97,9 +120,7 @@ export default function ProfileForm() {
           Object.fromEntries(
             STUDENT_DETAIL_SECTIONS.map((section) => [
               section.key,
-              Boolean(
-                (bundle[section.key] as { isCompleted?: boolean } | null)?.isCompleted,
-              ),
+              Boolean((bundle[section.key] as { isCompleted?: boolean } | null)?.isCompleted),
             ]),
           ) as Record<StudentProfileSectionKey, boolean>,
         );
@@ -116,7 +137,6 @@ export default function ProfileForm() {
     };
   }, []);
 
-  // Sidebar links deep-link to a section: /dashboard/student/profile?section=...
   useEffect(() => {
     if (!sectionParam) return;
     const index = STUDENT_DETAIL_SECTIONS.findIndex((item) => item.key === sectionParam);
@@ -129,16 +149,13 @@ export default function ProfileForm() {
     setSuccess("");
     const key = STUDENT_DETAIL_SECTIONS[index]?.key;
     if (key) {
-      window.history.replaceState(
-        null,
-        "",
-        `/dashboard/student/profile?section=${key}`,
-      );
+      window.history.replaceState(null, "", `/dashboard/student/profile?section=${key}`);
     }
   }
 
   const section = STUDENT_DETAIL_SECTIONS[active];
-  const sectionValuesState = values[section.key];
+  const sectionValuesState = values[section.key] ?? {};
+  const total = STUDENT_DETAIL_SECTIONS.length;
 
   function setValue(name: string, value: string) {
     setValues((current) => ({
@@ -147,19 +164,52 @@ export default function ProfileForm() {
     }));
   }
 
+  function renderField(field: FieldMeta) {
+    const locked = field.readOnly || (field.officeOnly && !office);
+    if (locked) {
+      const value = field.readOnly && field.source
+        ? accountFields?.[field.source]
+        : sectionValuesState[field.name];
+      return (
+        <ReadOnlyField
+          key={field.name}
+          label={field.label}
+          value={value}
+          ltr={field.ltr}
+        />
+      );
+    }
+    if (field.type === "grade") {
+      return (
+        <div key={field.name} className="space-y-1.5">
+          <label className="block text-sm font-semibold text-[#1E4831]">
+            {field.label}{field.required && <span className="mr-1 text-[#DE2F2C]">*</span>}
+          </label>
+          <GradeField
+            value={sectionValuesState[field.name] ?? ""}
+            onChange={(value) => setValue(field.name, value)}
+            required={field.required}
+          />
+        </div>
+      );
+    }
+    return (
+      <MetaField
+        key={field.name}
+        meta={field}
+        value={sectionValuesState[field.name] ?? ""}
+        onChange={(value) => setValue(field.name, value)}
+      />
+    );
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setSuccess("");
 
-    const missingTags = section.fields.find(
-      (field) =>
-        field.required &&
-        field.type === "tags" &&
-        !(sectionValuesState[field.name] ?? "").trim(),
-    );
-    if (missingTags) {
-      setError(`الحقل "${missingTags.label}" مطلوب.`);
+    if (sectionValuesState.grade === "أخرى") {
+      setError("اكتب التقدير في الخانة المخصصة لـ«أخرى».");
       return;
     }
 
@@ -167,14 +217,12 @@ export default function ProfileForm() {
     try {
       const response = await apiFetch<SectionSaveResponse>(
         `/api/student-details/${section.key}`,
-        { method: "PUT", body: JSON.stringify(toPayload(section, sectionValuesState)) },
+        { method: "PUT", body: JSON.stringify(toPayload(section, sectionValuesState, office)) },
       );
       setCompleted((current) => ({ ...current, [section.key]: true }));
       setCompletion(response.completionSummary.completedSections);
       setSuccess(`تم حفظ قسم "${section.label}" بنجاح.`);
-      if (active < STUDENT_DETAIL_SECTIONS.length - 1) {
-        selectSection(active + 1);
-      }
+      if (active < total - 1) selectSection(active + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر حفظ البيانات.");
     } finally {
@@ -191,7 +239,7 @@ export default function ProfileForm() {
       <div>
         <h1 className="text-2xl font-extrabold text-[#1E4831] sm:text-3xl">بياناتي الشخصية</h1>
         <p className="mt-1 text-sm text-[#3E5E4D]">
-          عبّئ الأقسام الخمسة واحفظ كل قسم؛ يمكنك العودة وتعديل أي قسم لاحقًا.
+          عبّئ الأقسام الأربعة واحفظ كل قسم؛ يمكنك العودة وتعديل أي قسم لاحقًا.
         </p>
       </div>
 
@@ -199,13 +247,13 @@ export default function ProfileForm() {
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm font-bold text-[#1E4831]">نسبة الإكمال</span>
           <span className="rounded-full border border-[#1E4831]/20 bg-white px-3 py-1 text-xs font-extrabold text-[#1E4831]">
-            {completion}/5
+            {completion}/{total}
           </span>
         </div>
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#DDD1B2]">
           <div
             className="h-full rounded-full bg-[#1E4831] transition-all"
-            style={{ width: `${(completion / 5) * 100}%` }}
+            style={{ width: `${(completion / total) * 100}%` }}
           />
         </div>
       </section>
@@ -235,27 +283,10 @@ export default function ProfileForm() {
         </div>
 
         <form onSubmit={handleSubmit} dir="rtl" className="space-y-5">
-          {(section.key === "personal" || section.key === "academic") && accountFields && (
-            <div className="rounded-xl border border-[#D5C9AE] bg-[#F4EFE2] p-4">
-              <p className="mb-3 text-sm font-extrabold text-[#1E4831]">
-                بيانات الحساب (من سجل المستخدم — غير قابلة للتعديل هنا)
-              </p>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <ReadOnlyField label="البريد الإلكتروني" value={accountFields.email} ltr />
-                <ReadOnlyField label="رقم الغرفة" value={accountFields.roomNumber} ltr />
-                <ReadOnlyField label="رقم الشقة" value={accountFields.flatNumber} ltr />
-              </div>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {section.fields.map((field) => (
               <div key={field.name} className={field.type === "textarea" ? "sm:col-span-2" : undefined}>
-                <MetaField
-                  meta={field}
-                  value={sectionValuesState[field.name] ?? ""}
-                  onChange={(value) => setValue(field.name, value)}
-                />
+                {renderField(field)}
               </div>
             ))}
           </div>
@@ -278,11 +309,7 @@ export default function ProfileForm() {
               disabled={saving}
               className="cursor-pointer rounded-xl bg-[#DE2F2C] px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-[#BD221F] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {saving
-                ? "جارٍ الحفظ..."
-                : active === STUDENT_DETAIL_SECTIONS.length - 1
-                  ? "حفظ القسم"
-                  : "حفظ ومتابعة"}
+              {saving ? "جارٍ الحفظ..." : active === total - 1 ? "حفظ القسم" : "حفظ ومتابعة"}
             </button>
           </div>
         </form>

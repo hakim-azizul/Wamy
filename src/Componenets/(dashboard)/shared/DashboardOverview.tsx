@@ -82,7 +82,9 @@ export default function DashboardOverview() {
             <SummaryCard label="درجة المراجعة" value={user.score ?? "—"} accent />
             <SummaryCard
               label="البيانات المكتملة"
-              value={`${bundle?.completionSummary?.completedSections ?? 0}/5`}
+              value={`${bundle?.completionSummary?.completedSections ?? 0}/${
+                bundle?.completionSummary?.totalSections ?? 4
+              }`}
             />
             <SummaryCard
               label="الشقة / الغرفة"

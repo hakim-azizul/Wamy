@@ -87,7 +87,7 @@ export default function StudentDirectory({
                   {showCompletion && (
                     <td className="px-4 py-3">
                       <span className="rounded-full border border-[#1E4831]/20 bg-white px-2.5 py-1 text-xs font-bold text-[#1E4831]">
-                        {completion[student._id] ?? 0}/5
+                        {completion[student._id] ?? 0}/4
                       </span>
                     </td>
                   )}
