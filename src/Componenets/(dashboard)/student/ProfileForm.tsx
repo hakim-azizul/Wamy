@@ -20,6 +20,7 @@ import {
   GradeField,
   MetaField,
   ReadOnlyField,
+  UniversityField,
 } from "../shared/FormFields";
 
 type FormValues = Record<string, string>;
@@ -179,17 +180,25 @@ export default function ProfileForm() {
         />
       );
     }
-    if (field.type === "grade") {
+    if (field.type === "grade" || field.type === "university") {
       return (
         <div key={field.name} className="space-y-1.5">
           <label className="block text-sm font-semibold text-[#1E4831]">
             {field.label}{field.required && <span className="mr-1 text-[#DE2F2C]">*</span>}
           </label>
-          <GradeField
-            value={sectionValuesState[field.name] ?? ""}
-            onChange={(value) => setValue(field.name, value)}
-            required={field.required}
-          />
+          {field.type === "grade" ? (
+            <GradeField
+              value={sectionValuesState[field.name] ?? ""}
+              onChange={(value) => setValue(field.name, value)}
+              required={field.required}
+            />
+          ) : (
+            <UniversityField
+              value={sectionValuesState[field.name] ?? ""}
+              onChange={(value) => setValue(field.name, value)}
+              required={field.required}
+            />
+          )}
         </div>
       );
     }
@@ -210,6 +219,10 @@ export default function ProfileForm() {
 
     if (sectionValuesState.grade === "أخرى") {
       setError("اكتب التقدير في الخانة المخصصة لـ«أخرى».");
+      return;
+    }
+    if (sectionValuesState.universityName === "أخرى") {
+      setError("اكتب اسم الجامعة في الخانة المخصصة لـ«أخرى».");
       return;
     }
 

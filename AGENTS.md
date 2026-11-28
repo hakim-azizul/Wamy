@@ -151,16 +151,23 @@ types, navigation, UI, validation and payloads; completion is now `/4`.
 Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 
 **Revised section fields & permissions**
-- `personal`: `fullNameAr`, `fullNameEn` (canonical from `user.name`, read-only), read-only canonical
-  `email`/`roomNumber`/`flatNumber` rendered inline, `passport`, `passportExpiryDate`,
-  `iqamaExpiryDate` (**office roles only** — students cannot change them; `validateSection()` drops
-  them for `actorRole === "student"` and `validatePartialSection()` rejects them for students),
-  plus universityStudentId, birthDate, gender, nationality, religion, maritalStatus, address,
-  phone, personalEmail, universityEmail, emergency contacts. Arabic placeholders throughout.
-- `academic`: `universityName` **first** (before `faculty`), `faculty`, `department`, `currentLevel`,
-  `currentSemester`, `grade` (ممتاز / جيد جدا / جيد / أخرى + custom text box), `progressSystem`
-  (`hours`=ساعة / `term`=الترم) with completed/remaining numbers labelled by unit, dates, advisor,
-  project. `studyType`, `enrollmentStatus` and numeric `gpa` were **removed**.
+- `personal`: `fullNameAr`, `fullNameEn` (canonical from `user.name`, read-only), then **paired
+  read-only groups** — `roomNumber` + `flatNumber` side-by-side and `email` + `phone` side-by-side
+  (all from the canonical `user` record; phone is required at student registration), then `passport`,
+  `passportExpiryDate`, `iqamaExpiryDate` (**office roles only** — students cannot change them;
+  `validateSection()` drops them for `actorRole === "student"` and `validatePartialSection()` rejects
+  them for students), plus universityStudentId, birthDate, gender, nationality, universityEmail and
+  emergency contacts. Arabic placeholders throughout.
+- **Permanently removed from personal info:** `الديانة` (religion), `الحالة الاجتماعية` (marital
+  status), `العنوان التفصيلي في بلد الطالب` (detailedAddress) and the duplicate `البريد الشخصي`
+  (personalEmail). Removed from types, meta/UI, server validators and DB writes; writes use `$unset`
+  for these fields so stale documents are cleaned up. Server silently ignores them on partial PATCH.
+- `academic`: `universityName` **first** (before `faculty`) as a dropdown — `جامعة الأزهر`,
+  `جامعة عين شمس`, `جامعة القاهرة`, `جامعة حلوان`, `أخرى` — with a free-text input revealed for
+  `أخرى`; then `faculty`, `department`, `currentLevel`, `currentSemester`, `grade` (ممتاز / جيد جدا /
+  جيد / أخرى + custom box), `progressSystem` (`hours`=ساعة / `term`=الترم) with completed/remaining
+  numbers labelled by unit, dates, advisor, project. `studyType`, `enrollmentStatus` and numeric
+  `gpa` were **removed**.
 - `skills`: required `languages` (with CEFR levels in brackets), `computerAndProgrammingSkills`
   (includes AI, required — explicitly state if unknown), `softSkills`, `artisticTalents`,
   `sportsTalents` (required, guidance when none), `hobbiesAndInterests` (required); optional courses,
@@ -201,17 +208,21 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `index.js` — mounts `/api/scores`.
 - `services/users.js` — cascade deletion now also removes the student's score transactions.
 - `routes/users.js` — `GET /` supports `?role=` filtering within the caller's scope;
-  `POST /students` validates required `roomNumber`/`flatNumber`;
+  `POST /students` validates required `phone` (stored on the user record), `roomNumber` and
+  `flatNumber`;
   `PATCH /:id/score` rejects non-student targets with 400; **`PATCH /:id/promote`** is manager-only
   (`verifyUser` + `isManager`), rejects self-promotion (403), missing users (404) and non-supervisor
   targets (400), then updates `role` to `manager`; **`DELETE /:id`** enforces deletion RBAC and cascades.
 - `routes/studentDetails.js` — adds **`PATCH /:userId/details`** (`verifyUser` +
   `isManagerOrSupervisor`, 404 missing student, returns updated bundle + section).
-- `services/studentDetails.js` — bundle includes canonical `user` fields; adds
-  `patchStudentSection()` (partial `$set`, `null` clears, untouched fields preserved, upsert-safe).
+- `services/studentDetails.js` — bundle includes canonical `user` fields **including phone**; adds
+  `patchStudentSection()` (partial `$set`, `null` clears, untouched fields preserved, upsert-safe)
+  and `$unset` of obsolete fields on every personal write.
+- `utils/validation.js` — `validateStudent()` now requires `phone` at registration.
 - `utils/studentDetailsValidation.js` — four sections; `PASSPORT_FIELDS` blocked for `student`,
-  `fullNameEn` canonical, `grade`/`progressSystem` enums, required skill tags; `validatePartialSection()` (only supplied keys
-  validated; rejects unknown keys and canonical user fields email/name/roomNumber/flatNumber).
+  `fullNameEn`/`phone` canonical, `grade`/`progressSystem` enums, required skill tags;
+  `OBSOLETE_DETAIL_FIELDS` (religion, maritalStatus, detailedAddress, personalEmail) silently
+  ignored on partial PATCH; canonical user fields rejected on detail writes.
 - `utils/validation.js`.
 - **`utils/tokens.js`** — **created** (replaces removed `utils/token.js`): `verifyToken()` uses
   `jose` `createRemoteJWKSet(new URL(`${clientAuthUrl}/api/auth/jwks`))` + `jwtVerify()` with
@@ -265,11 +276,13 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `src/lib/scoreSystem.ts` — **created**: severity labels/options, color tone helpers,
   `SCORE_LADDER`, `currentStatus()`, `pointsToNextMilestone()`.
 - `src/lib/types/studentDetails.ts` — four sections only; removed `additional`, `studyType`,
-  `enrollmentStatus`, `gpa`; added `universityName`, `grade`, `progressSystem`;
-  `StudentAccountFields` (canonical user fields) and `StudentFullDetailsBundle.user` with
+  `enrollmentStatus`, `gpa`, `religion`, `maritalStatus`, `detailedAddress`, `personalEmail`,
+  personal `phone`; added `universityName`, `grade`, `progressSystem`;
+  `StudentAccountFields` now includes canonical `phone`, and `StudentFullDetailsBundle.user` has
   `totalSections: 4`.
-- `src/lib/studentDetailsMeta.ts` — four sections with `readOnly`/`source` user fields,
-  `officeOnly` passport fields, `grade` field + `GRADE_OPTIONS`, `PROGRESS_SYSTEM_OPTIONS`,
+- `src/lib/studentDetailsMeta.ts` — four sections with paired `readOnly`/`source` user fields
+  (room+flat, email+phone), `officeOnly` passport fields, `grade` field + `GRADE_OPTIONS`,
+  `university` field + `UNIVERSITY_OPTIONS` (أخرى custom input), `PROGRESS_SYSTEM_OPTIONS`,
   required skills with CEFR/AI guidance and Arabic placeholders everywhere.
 - `src/lib/useAuthStatus.ts` — **created**: lightweight navbar/footer auth state via the stored
   token and `GET /api/auth/me` (exposes `checking`, `isAuthenticated`, `role`).
@@ -307,11 +320,12 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   summary block was removed — `fullNameEn`, email, room and flat render inline as `ReadOnlyField`;
   passport/expiry/iqama are read-only for students and omitted from their PUT payload; grade
   selector with «أخرى» custom box; progress unit labels.
-- `shared/FormFields.tsx` — added `GradeField` (custom «أخرى» input) and `ReadOnlyField`.
+- `shared/FormFields.tsx` — added `GradeField` and `UniversityField` (both with «أخرى» custom
+  inputs) and `ReadOnlyField`.
 - `shared/StudentEditModal.tsx` / `shared/StudentDetailsViewer.tsx` — office modal/reader use inline
   canonical read-only fields (no top account block), four sections, grade + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.
-- `supervisor/CreateStudentForm.tsx` — required Room Number + Flat Number inputs; sends
+- `supervisor/CreateStudentForm.tsx` — required Phone, Room Number + Flat Number inputs; sends
   `roomNumber`/`flatNumber` in the student creation payload; no score input.
 - `manager/UsersView.tsx` + `shared/UsersTable.tsx` — **الدرجة column removed entirely** (and the
   old inline score editor); Delete action column shown via `actorRole`/`onRequestDelete` and gated

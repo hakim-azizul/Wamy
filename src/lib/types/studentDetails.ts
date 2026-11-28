@@ -5,8 +5,6 @@ export type StudentProfileSectionKey =
   | "achievements";
 
 export type GenderOption = "male" | "female";
-export type ReligionOption = "muslim" | "christian" | "other";
-export type MaritalStatusOption = "single" | "married" | "divorced" | "widowed";
 export type ProgressSystemOption = "hours" | "term";
 
 export type AcademicLevelOption =
@@ -35,11 +33,6 @@ export interface StudentPersonalInfo extends BaseStudentDetailCollection {
   birthDate: Date | string;
   gender: GenderOption;
   nationality: string;
-  religion?: ReligionOption | null;
-  maritalStatus: MaritalStatusOption;
-  detailedAddress: string;
-  phone: string;
-  personalEmail: string;
   universityEmail?: string | null;
   emergencyContactName: string;
   emergencyPhone: string;
@@ -91,6 +84,7 @@ export interface StudentAccountFields {
   email: string;
   roomNumber: string | null;
   flatNumber: string | null;
+  phone: string | null;
 }
 
 export interface StudentFullDetailsBundle {

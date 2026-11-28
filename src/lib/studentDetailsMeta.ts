@@ -10,9 +10,10 @@ export type FieldType =
   | "select"
   | "textarea"
   | "tags"
-  | "grade";
+  | "grade"
+  | "university";
 
-export type UserSourceKey = "name" | "email" | "roomNumber" | "flatNumber";
+export type UserSourceKey = "name" | "email" | "roomNumber" | "flatNumber" | "phone";
 
 export interface SelectOption {
   value: string;
@@ -47,20 +48,6 @@ const genderOptions: SelectOption[] = [
   { value: "female", label: "أنثى" },
 ];
 
-const religionOptions: SelectOption[] = [
-  { value: "", label: "غير محدد" },
-  { value: "muslim", label: "مسلم" },
-  { value: "christian", label: "مسيحي" },
-  { value: "other", label: "أخرى" },
-];
-
-const maritalOptions: SelectOption[] = [
-  { value: "single", label: "أعزب" },
-  { value: "married", label: "متزوج" },
-  { value: "divorced", label: "مطلق" },
-  { value: "widowed", label: "أرمل" },
-];
-
 const levelOptions: SelectOption[] = [
   { value: "level_1", label: "السنة الأولى" },
   { value: "level_2", label: "السنة الثانية" },
@@ -74,6 +61,14 @@ export const GRADE_OPTIONS: SelectOption[] = [
   { value: "جيد جدا", label: "جيد جدا" },
   { value: "جيد", label: "جيد" },
   { value: "أخرى", label: "أخرى (اكتب التقدير)" },
+];
+
+export const UNIVERSITY_OPTIONS: SelectOption[] = [
+  { value: "جامعة الأزهر", label: "جامعة الأزهر" },
+  { value: "جامعة عين شمس", label: "جامعة عين شمس" },
+  { value: "جامعة القاهرة", label: "جامعة القاهرة" },
+  { value: "جامعة حلوان", label: "جامعة حلوان" },
+  { value: "أخرى", label: "أخرى (اكتب اسم الجامعة)" },
 ];
 
 export const PROGRESS_SYSTEM_OPTIONS: SelectOption[] = [
@@ -90,9 +85,10 @@ export const STUDENT_DETAIL_SECTIONS: SectionMeta[] = [
     fields: [
       { name: "fullNameAr", label: "الاسم الكامل (عربي)", required: true, placeholder: "مثال: أحمد محمد العلي" },
       { name: "fullNameEn", label: "الاسم الكامل (إنجليزي)", ltr: true, readOnly: true, source: "name", placeholder: "يُؤخذ من بيانات التسجيل" },
-      { name: "email", label: "البريد الإلكتروني", ltr: true, readOnly: true, source: "email", placeholder: "من سجل المستخدم" },
       { name: "roomNumber", label: "رقم الغرفة", ltr: true, readOnly: true, source: "roomNumber", placeholder: "من سجل المستخدم" },
       { name: "flatNumber", label: "رقم الشقة", ltr: true, readOnly: true, source: "flatNumber", placeholder: "من سجل المستخدم" },
+      { name: "email", label: "البريد الإلكتروني", ltr: true, readOnly: true, source: "email", placeholder: "من سجل المستخدم" },
+      { name: "phone", label: "رقم الهاتف", ltr: true, readOnly: true, source: "phone", placeholder: "من بيانات التسجيل" },
       { name: "passport", label: "رقم الجواز / الهوية", ltr: true, required: true, officeOnly: true, placeholder: "مثال: A12345678" },
       { name: "passportExpiryDate", label: "تاريخ انتهاء الجواز", type: "date", required: true, officeOnly: true },
       { name: "iqamaExpiryDate", label: "تاريخ انتهاء الإقامة", type: "date", required: true, officeOnly: true },
@@ -100,11 +96,6 @@ export const STUDENT_DETAIL_SECTIONS: SectionMeta[] = [
       { name: "birthDate", label: "تاريخ الميلاد", type: "date", required: true },
       { name: "gender", label: "الجنس", type: "select", options: genderOptions, required: true },
       { name: "nationality", label: "الجنسية", required: true, placeholder: "مثال: مصرية" },
-      { name: "religion", label: "الديانة", type: "select", options: religionOptions },
-      { name: "maritalStatus", label: "الحالة الاجتماعية", type: "select", options: maritalOptions, required: true },
-      { name: "detailedAddress", label: "العنوان التفصيلي في بلد الطالب", type: "textarea", required: true, placeholder: "الشارع، المدينة، المحافظة، الدولة" },
-      { name: "phone", label: "رقم الهاتف", type: "tel", ltr: true, required: true, placeholder: "+20 1xxxxxxxxx" },
-      { name: "personalEmail", label: "البريد الشخصي", type: "email", ltr: true, required: true, placeholder: "name@example.com" },
       { name: "universityEmail", label: "البريد الجامعي (اختياري)", type: "email", ltr: true, placeholder: "name@university.edu" },
       { name: "emergencyContactName", label: "اسم جهة الاتصال للطوارئ", required: true, placeholder: "الاسم الكامل" },
       { name: "emergencyPhone", label: "هاتف الطوارئ", type: "tel", ltr: true, required: true, placeholder: "+20 1xxxxxxxxx" },
@@ -116,7 +107,7 @@ export const STUDENT_DETAIL_SECTIONS: SectionMeta[] = [
     shortLabel: "أكاديمي",
     description: "الجامعة والكلية والتخصص والمستوى والتقدير والتقدم الدراسي.",
     fields: [
-      { name: "universityName", label: "اسم الجامعة", required: true, placeholder: "مثال: جامعة القاهرة" },
+      { name: "universityName", label: "الجامعة", type: "university", options: UNIVERSITY_OPTIONS, required: true, placeholder: "اختر الجامعة" },
       { name: "faculty", label: "الكلية", required: true, placeholder: "مثال: كلية الطب" },
       { name: "department", label: "القسم / التخصص", required: true, placeholder: "مثال: أمراض القلب" },
       { name: "currentLevel", label: "المستوى الحالي", type: "select", options: levelOptions, required: true },
@@ -165,7 +156,7 @@ export const STUDENT_DETAIL_SECTIONS: SectionMeta[] = [
 
 export function formatFieldValue(field: FieldMeta, value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
-  if (field.type === "select" || field.type === "grade") {
+  if (field.type === "select" || field.type === "grade" || field.type === "university") {
     return field.options?.find((option) => option.value === value)?.label ?? String(value);
   }
   if (field.type === "tags" && Array.isArray(value)) {

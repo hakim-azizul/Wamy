@@ -90,12 +90,13 @@ export default function CreateStudentForm() {
           />
           <TextField
             name="phone"
-            label="الهاتف (اختياري)"
+            label="رقم الهاتف"
             type="tel"
             ltr
+            required
             value={form.phone}
             onChange={(value) => setForm({ ...form, phone: value })}
-            placeholder="+20 ..."
+            placeholder="+20 1xxxxxxxxx"
           />
           <TextField
             name="roomNumber"

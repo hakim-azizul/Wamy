@@ -2,6 +2,7 @@
 
 import {
   GRADE_OPTIONS,
+  UNIVERSITY_OPTIONS,
   type FieldMeta,
   type SelectOption,
 } from "@/lib/studentDetailsMeta";
@@ -97,7 +98,11 @@ export function MetaField({
     <TextField
       name={meta.name}
       label={meta.label}
-      type={meta.type === "tags" ? "text" : meta.type}
+      type={
+        meta.type === "tags" || meta.type === "grade" || meta.type === "university"
+          ? "text"
+          : meta.type
+      }
       required={meta.required}
       ltr={meta.ltr}
       placeholder={meta.placeholder}
@@ -142,6 +147,46 @@ export function GradeField({
           value={isOther ? value : ""}
           onChange={(event) => onChange(event.target.value || "أخرى")}
           placeholder="اكتب التقدير مثل: جيد جدا مع مرتبة الشرف"
+          className={INPUT_CLASS}
+        />
+      )}
+    </div>
+  );
+}
+
+/** University dropdown with a free-text box revealed for «أخرى». */
+export function UniversityField({
+  value,
+  onChange,
+  required = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+}) {
+  const fixed = UNIVERSITY_OPTIONS.slice(0, 4).some((option) => option.value === value);
+  const isOther = !fixed && Boolean(value);
+  const selectValue = isOther || value === "أخرى" ? "أخرى" : value;
+
+  return (
+    <div className="space-y-2">
+      <select
+        required={required}
+        value={selectValue}
+        onChange={(event) => onChange(event.target.value)}
+        className={INPUT_CLASS}
+      >
+        <option value="">اختر الجامعة</option>
+        {UNIVERSITY_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
+      </select>
+      {selectValue === "أخرى" && (
+        <input
+          required={required}
+          value={isOther ? value : ""}
+          onChange={(event) => onChange(event.target.value || "أخرى")}
+          placeholder="اكتب اسم الجامعة"
           className={INPUT_CLASS}
         />
       )}
