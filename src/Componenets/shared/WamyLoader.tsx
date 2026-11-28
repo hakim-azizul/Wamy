@@ -26,11 +26,11 @@ export default function WamyLoader({
     >
       <div className="flex flex-col items-center text-center">
         <div
-          className={`relative flex items-center justify-center rounded-[2rem] border border-[#D5C9AE] bg-[#F9F5EC]/85 shadow-[0_18px_50px_rgba(30,72,49,0.10)] backdrop-blur-xl ${
+          className={`relative flex items-center justify-center rounded-4xl border border-[#D5C9AE] bg-[#F9F5EC]/85 shadow-[0_18px_50px_rgba(30,72,49,0.10)] backdrop-blur-xl ${
             fullscreen ? "h-32 w-32" : "h-24 w-24 rounded-3xl"
           }`}
         >
-          <span className="pointer-events-none absolute inset-3 rounded-[1.5rem] bg-[#DCE6E0]/35 blur-xl" />
+          <span className="pointer-events-none absolute inset-3 rounded-3xl bg-[#DCE6E0]/35 blur-xl" />
           <WMark className={fullscreen ? "relative h-16 w-24" : "relative h-11 w-17"} />
         </div>
 
