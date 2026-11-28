@@ -61,10 +61,11 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   supervisors/managers may **only** edit office-managed passport fields via
   `PATCH /api/student-details/:userId/details` (strict server whitelist — any student-owned field or
   non-`personal` section is rejected with 403). See §5 below.
-- Office roles can click `تعديل` on the CV page to open a focused RTL `StudentEditModal`: it renders
-  only Passport Number / Passport Expiry / Iqama Expiry as editable, plus read-only name/email/room/
-  flat context. No student-owned fields or section selector are present. On success the CV refreshes
-  and the modal closes; all student-submitted details remain visible read-only in `StudentDetailsViewer`.
+- Office roles can click `تعديل` on the CV page to open a focused RTL `StudentEditModal`: editable
+  fields are Passport Number, Passport Expiry, Iqama Expiry, **Room Number, Flat Number and Phone
+  Number**; read-only context is limited to name/email. No student-owned sections or section selector
+  are present. On success the CV and lists refresh from the canonical `user` document and the modal
+  closes; student-submitted details remain read-only in `StudentDetailsViewer`.
 
 ### Student room / flat ownership
 - The supervisor assigns `roomNumber` and `flatNumber` when creating a student account; they are
@@ -224,14 +225,19 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `routes/studentDetails.js` — **`PUT /:section`** is student-only (passport fields blocked);
   **`PATCH /:userId/details`** is office-only (`verifyUser` + `isManagerOrSupervisor`) with a strict
   whitelist: section must be `personal` and all supplied keys must be in `OFFICE_EDITABLE_FIELDS`
-  (passport number / passport expiry / iqama expiry), otherwise **403**. Returns updated bundle.
+  (passport number / passport expiry / iqama expiry **plus canonical roomNumber/flatNumber/phone**),
+  otherwise **403**. Canonical fields are split out and persisted on the `user` document via
+  `updateUserOfficeFields()`; passport fields go to the detail collection. Returns the fresh bundle.
+- `services/users.js` — `updateUserOfficeFields(id, fields)` updates room/flat/phone on the canonical
+  student `user` document with `updatedAt`.
 - `services/studentDetails.js` — bundle includes canonical `user` fields **including phone**; adds
   `patchStudentSection()` (partial `$set`, `null` clears, untouched fields preserved, upsert-safe)
   and `$unset` of obsolete fields on every personal write.
 - `utils/validation.js` — `validateStudent()` now requires `phone` at registration.
-- `utils/studentDetailsValidation.js` — exports `OFFICE_EDITABLE_FIELDS = PASSPORT_FIELDS`;
-  `validatePartialSection()` rejects any non-passport field for office actors and passport fields
-  for student actors. `normalizePassport()` trims only (no lowercasing).
+- `utils/studentDetailsValidation.js` — exports `OFFICE_USER_FIELDS = roomNumber/flatNumber/phone`
+  and `OFFICE_EDITABLE_FIELDS = passport fields + OFFICE_USER_FIELDS`; `validateOfficeUserFields()`
+  requires non-empty trimmed strings; `validatePartialSection()` rejects student-owned fields for
+  office actors and passport fields for students. `normalizePassport()` trims only (no lowercasing).
 - `utils/studentDetailsValidation.js` — four sections; `PASSPORT_FIELDS` blocked for `student`,
   `fullNameEn`/`phone` canonical, `grade`/`progressSystem` enums, required skill tags;
   `OBSOLETE_DETAIL_FIELDS` (religion, maritalStatus, detailedAddress, personalEmail) silently
@@ -336,8 +342,9 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `shared/FormFields.tsx` — added `GradeField` and `UniversityField` (both with «أخرى» custom
   inputs) and `ReadOnlyField`.
 - `shared/StudentEditModal.tsx` — **office-only fields only**: Passport Expiry + Iqama Expiry paired
-  side-by-side, Passport Number below them (full-width); plus read-only name/email/room/flat context.
-  No section selector or student-owned fields. PATCHes `{ section: "personal", fields: { passport, ... } }`.
+  side-by-side, Room + Flat paired below, then Phone and Passport Number (full-width); read-only
+  context is name/email only. No section selector or student-owned fields. PATCHes
+  `{ section: "personal", fields: { passport, ..., roomNumber, flatNumber, phone } }`.
 - `shared/StudentDetailsViewer.tsx` — read-only full student file (all four student sections),
   canonical fields inline, grade + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.
@@ -360,7 +367,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `manager/StudentsView.tsx` and `supervisor/StudentsView.tsx`.
 - `shared/StudentCvPage.tsx` — client CV page fetching `GET /api/student-details/:id`; header with
   name/email, `تعديل` button (office roles only), details viewer only — no tabs or embedded points UI.
-- `shared/StudentEditModal.tsx` — office-only RTL modal (passport/iqama fields + identity context),
+- `shared/StudentEditModal.tsx` — office-only RTL modal (passport/iqama + room/flat/phone + identity context),
   PATCH submit with busy/error states, closes and refreshes CV on success.
 - `src/app/(dashboard)/dashboard/students/[userId]/page.tsx` — **created**: dedicated CV route.
 - Score components (`shared/`): `ScoreAdjustForm.tsx` (direction toggle, conditional severity

@@ -12,6 +12,9 @@ type OfficeValues = {
   passport: string;
   passportExpiryDate: string;
   iqamaExpiryDate: string;
+  roomNumber: string;
+  flatNumber: string;
+  phone: string;
 };
 
 const dateInputValue = (value: unknown): string =>
@@ -41,6 +44,9 @@ export default function StudentEditModal({
     passport: personal?.passport ?? "",
     passportExpiryDate: dateInputValue(personal?.passportExpiryDate),
     iqamaExpiryDate: dateInputValue(personal?.iqamaExpiryDate),
+    roomNumber: bundle.user?.roomNumber ?? "",
+    flatNumber: bundle.user?.flatNumber ?? "",
+    phone: bundle.user?.phone ?? "",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -68,6 +74,9 @@ export default function StudentEditModal({
               passport: values.passport.trim(),
               passportExpiryDate: values.passportExpiryDate,
               iqamaExpiryDate: values.iqamaExpiryDate,
+              roomNumber: values.roomNumber.trim(),
+              flatNumber: values.flatNumber.trim(),
+              phone: values.phone.trim(),
             },
           }),
         },
@@ -121,8 +130,6 @@ export default function StudentEditModal({
             <div className="grid grid-cols-1 gap-3 rounded-xl border border-dashed border-[#B9A988] bg-[#F4EFE2] p-4 sm:grid-cols-2">
               <ReadOnlyField label="الاسم" value={bundle.user?.name} />
               <ReadOnlyField label="البريد الإلكتروني" value={bundle.user?.email} ltr />
-              <ReadOnlyField label="رقم الغرفة" value={bundle.user?.roomNumber} ltr />
-              <ReadOnlyField label="رقم الشقة" value={bundle.user?.flatNumber} ltr />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -145,6 +152,36 @@ export default function StudentEditModal({
                 value={values.iqamaExpiryDate}
                 onChange={(value) => setValues((current) => ({ ...current, iqamaExpiryDate: value }))}
               />
+              <TextField
+                name="office-room"
+                label="رقم الغرفة"
+                ltr
+                required
+                value={values.roomNumber}
+                onChange={(value) => setValues((current) => ({ ...current, roomNumber: value }))}
+                placeholder="مثال: 204"
+              />
+              <TextField
+                name="office-flat"
+                label="رقم الشقة"
+                ltr
+                required
+                value={values.flatNumber}
+                onChange={(value) => setValues((current) => ({ ...current, flatNumber: value }))}
+                placeholder="مثال: 3"
+              />
+              <div className="sm:col-span-2">
+                <TextField
+                  name="office-phone"
+                  label="رقم الهاتف"
+                  type="tel"
+                  ltr
+                  required
+                  value={values.phone}
+                  onChange={(value) => setValues((current) => ({ ...current, phone: value }))}
+                  placeholder="+20 1xxxxxxxxx"
+                />
+              </div>
               <div className="sm:col-span-2">
                 <TextField
                   name="office-passport"
