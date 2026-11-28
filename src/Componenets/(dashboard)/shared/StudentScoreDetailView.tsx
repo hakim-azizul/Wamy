@@ -24,7 +24,7 @@ import ScoreHistory from "./ScoreHistory";
 import ScoreMilestoneCard from "./ScoreMilestoneCard";
 
 /** Dedicated office view for one student's points meter + transaction history. */
-export default function StudentPointsDetailView() {
+export default function StudentScoreDetailView() {
   const { studentId } = useParams<{ studentId: string }>();
   const actor = useDashboardUser();
   const [student, setStudent] = useState<IUser | null>(null);

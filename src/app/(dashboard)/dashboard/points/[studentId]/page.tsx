@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import StudentPointsDetailView from "@/Componenets/(dashboard)/shared/StudentPointsDetailView";
+import StudentScoreDetailView from "@/Componenets/(dashboard)/shared/StudentScoreDetailView";
 
 export const metadata: Metadata = { title: "نقاط الطالب | السكن الجامعي" };
 
-export default function StudentPointsDetailPage() {
-  return <StudentPointsDetailView />;
+export default function StudentScoreDetailPage() {
+  return <StudentScoreDetailView />;
 }

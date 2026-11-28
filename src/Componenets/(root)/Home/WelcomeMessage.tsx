@@ -1,9 +1,8 @@
 "use client";
 
-import React from "react";
 import Image from "next/image";
 
-export default function WelcomeMsg() {
+export default function WelcomeMessage() {
   return (
     <section
       id="about"

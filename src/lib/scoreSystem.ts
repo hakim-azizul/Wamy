@@ -153,12 +153,6 @@ export function currentStatus(score: number): ScoreStatusStep {
   return SCORE_LADDER[8];
 }
 
-export function pointsToNextMilestone(score: number) {
-  const toLeader = Math.max(0, 150 - score);
-  const toStar = Math.max(0, 200 - score);
-  return { toLeader, toStar };
-}
-
 export interface NextPositiveStation {
   key: "beginner" | "leader" | "star";
   label: string;

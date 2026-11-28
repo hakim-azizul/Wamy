@@ -1,4 +1,4 @@
-import WMark from "./WMark";
+import BrandMark from "./BrandMark";
 
 /**
  * Shared hostel-themed loading view: animated W mark, warm glass card and RTL copy.
@@ -31,7 +31,7 @@ export default function WamyLoader({
           }`}
         >
           <span className="pointer-events-none absolute inset-3 rounded-3xl bg-[#DCE6E0]/35 blur-xl" />
-          <WMark className={fullscreen ? "relative h-16 w-24" : "relative h-11 w-17"} />
+          <BrandMark className={fullscreen ? "relative h-16 w-24" : "relative h-11 w-17"} />
         </div>
 
         {fullscreen && (

@@ -52,8 +52,9 @@ Public sign-up UI is OFF.
 ### Cascading user deletion
 `DELETE /api/users/:id` enforces the RBAC matrix above (403 forbidden, 404 missing target). On
 success it deletes the Better Auth `user` document, all `account` and `session` records with that
-`userId`, and — when the target was a student — all documents in the 5 modular student collections
-with that `userId`. Client delete buttons call this endpoint ONLY after an RTL confirmation modal.
+`userId`, and — when the target was a student — all documents in the 4 modular detail collections
+plus `score_transactions` with that `userId`. Client delete buttons call this endpoint ONLY after an
+RTL confirmation modal.
 
 ### Student CV page & office edits
 - `عرض الملف` on student rows now **navigates** to `/dashboard/students/[userId]` (shared route for
@@ -208,12 +209,12 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   **`accountCollection()` (`"account"`)**, **`sessionCollection()` (`"session"`)**,
   `STUDENT_DETAIL_COLLECTIONS`, `SECTION_KEYS`, `studentDetailsCollection()`,
   `ensureIndexes()` (student detail `userId` indexes only), `closeMongoDB()`.
-- `services/users.js` — reads `user`/`account`; `findCredentialByUserId()`; `createUser()` calls
+- `services/users.js` — reads `user`/`account`; `createUser()` calls
   Better Auth sign-up then patches app fields; attaches `score` for students and initializes
   `roomNumber`/`flatNumber` to `null` (office edit assigns them later); `listUsers()`,
   `updateUserOfficeFields()` (room/flat/phone), `updateStudentScore()`,
   `promoteSupervisorToManager()`; **`deleteUserCascade()`** removes `user` +
-  `account` + `session` + (for students) all 5 detail collections by `userId`.
+  `account` + `session` + (for students) the 4 detail collections + `score_transactions` by `userId`.
 - `routes/auth.js` — `GET /me` only; `POST /login` returns 410 (tokens come from Better Auth).
 - `middleware.js` — `verifyUser` **awaits `verifyToken()`**, attaches `req.claims`/`req.userId`/
   `req.user` from the DB; 401 on missing/invalid/expired JWT. Also `isManager`, `isSupervisor`,
@@ -284,11 +285,11 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `prefers-reduced-motion: reduce` fallback that shows the finished mark and still dots.
   The W mark and dots keep animating for as long as the loader is mounted. These are global app files and do not alter
   `(root)` or `(dashboard)` layouts.
-- **Shared branded loader:** `src/Componenets/shared/WamyLoader.tsx` (with `WMark.tsx` colocated)
+- **Shared branded loader:** `src/Componenets/shared/WamyLoader.tsx` (with `BrandMark.tsx` colocated)
   provides `fullscreen` and `compact` variants (animated W mark + RTL label + pulsing dots). It is
   used by `app/loading.tsx`, the dashboard auth-verification guard (`DashboardShell` — replaced the
   bare `جارٍ التحقق من الجلسة...` text), and all other local loading states: `ProfileForm`,
-  `StudentCvPage`, `ScoreManagementView`, `StudentPointsDetailView`, and the `<Suspense>` fallbacks
+  `StudentCvPage`, `ScoreManagementView`, `StudentScoreDetailView`, and the `<Suspense>` fallbacks
   of the profile / users / scores pages. Auth/redirect/JWKS logic is unchanged — the loader only
   replaces the plain-text UI while verification resolves. Button busy labels are unchanged.
 - `src/lib/auth.ts` — Better Auth Mongo adapter + **`jwt()` plugin** exposing `/api/auth/token`
@@ -300,15 +301,16 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   cached one is missing/near expiry; `apiFetch` always sends `Authorization: Bearer <token>`.
 - `src/Componenets/(root)/shared/SignInForm.tsx` — signs in via `authClient.signIn.email()`,
   fetches the JWT and stores it before navigating to `/dashboard`.
-- `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts` — unchanged Better Auth client/handler.
-- `src/lib/api/api-client.ts` — token storage + `apiFetch<T>()` using `NEXT_PUBLIC_API_URL`
-  (default `http://localhost:5000`); `SignInForm` calls Express `/api/auth/login` (custom route),
-  stores the bearer token, and shows a clear "server not reachable" hint on network errors.
+- `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts` — Better Auth client/handler with
+  `jwtClient()`; `SignInForm` signs in through `/api/auth/sign-in/email` and stores the JWT — it no
+  longer calls the removed Express `/api/auth/login` route (which returns 410). `apiFetch<T>()` uses
+  `NEXT_PUBLIC_API_URL` with a dev-only localhost fallback and a clear network-error hint.
 - `src/lib/types/users.ts` — student-only `roomNumber?`/`flatNumber?` typed as `string | null`
   (null until office edit assigns them).
 - `src/lib/types/scores.ts` — **created**: `ScoreTransaction`, `ViolationSeverity`.
 - `src/lib/scoreSystem.ts` — **created**: severity labels/options, color tone helpers,
-  `SCORE_LADDER`, `currentStatus()`, `pointsToNextMilestone()`.
+  `SCORE_LADDER`, `currentStatus()`, `SCORE_SCALE_STATIONS`, `scoreZoneColor()`,
+  `scoreScalePosition()`, `nextPositiveStation()`.
 - `src/lib/types/studentDetails.ts` — four sections only; removed `additional`, `studyType`,
   `enrollmentStatus`, `gpa`, `religion`, `maritalStatus`, `detailedAddress`, `personalEmail`,
   personal `phone`; added `universityName`, `grade`, `progressSystem`;
@@ -344,7 +346,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   keeps role guard, and now **surfaces auth/network/CORS failures** in an RTL error card with
   Retry / Login actions instead of silently redirecting.
 - `(root)/shared/Navbar.tsx` + `Footer.tsx` — logo src corrected to `/Logo.png`.
-- `(root)/Home/welcomeMsg.tsx` — missing jpegs replaced with existing `/hero-building.jpeg`.
+- `(root)/Home/WelcomeMessage.tsx` — missing jpegs replaced with existing `/hero-building.jpeg`.
 - **Homepage section styling convention:** no horizontal dividers/borders between landing sections —
   removed `border-b` from Hero, About/welcome and Facilities `<section>` roots, and the internal
   `border-t` above the director note in About. Vertical `py-*` spacing is preserved so sections flow
@@ -385,15 +387,16 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `shared/StudentEditModal.tsx` — office-only RTL modal (passport/iqama + room/flat/phone + identity context),
   PATCH submit with busy/error states, closes and refreshes CV on success.
 - `src/app/(dashboard)/dashboard/students/[userId]/page.tsx` — **created**: dedicated CV route.
-- Score components (`shared/`): `ScoreAdjustForm.tsx` (direction toggle, conditional severity
-  dropdown only for decreases), `ScoreHistory.tsx` (bank-style color-coded rows),
-  **`ScoreMilestoneCard.tsx`** (unified score + status + remaining badges + horizontal strip;
-  replaced removed `ScoreRoadmap.tsx`), `StudentScorePanel.tsx` (dedicated office points detail),
-  `ScoreManagementView.tsx` (office compact card list + URL sorting, no lower meter/history),
-  `StudentPointsDetailView.tsx` (office points detail page with «تقييم» button + instant refresh),
+- Score components (`shared/`): `ScoreHistory.tsx` (bank-style color-coded rows),
+  **`ScoreMilestoneCard.tsx`** (unified score + status + single next-stop card + diverging rail;
+  replaced removed `ScoreRoadmap.tsx`), `ScoreManagementView.tsx` (office compact card list + URL
+  sorting, no lower meter/history), `StudentScoreDetailView.tsx` (office points detail page with
+  «تقييم» button + instant refresh; renamed from `StudentPointsDetailView.tsx`), and
   `ScoreEvaluationModal.tsx` (**created**: RTL light-theme modal with `زيادة` / `خصم` tabs,
   positive amount + reason for increases, conditional `بسيطة`/`متوسطة`/`جسيمة` severity for
-  decreases, submit via `POST /api/scores`, busy/error feedback, Escape/close).
+  decreases, submit via `POST /api/scores`, busy/error feedback, Escape/close). The orphaned
+  `StudentScorePanel.tsx` and `ScoreAdjustForm.tsx` were removed during the cleanup pass — the
+  evaluation modal is now the single score-adjustment UI.
 - On successful evaluation the detail view updates the student's score from the API response and
   silently refetches `/api/users` + `/api/scores?studentUserId=...`, so the diverging meter pointer
   and newest-to-oldest `سجل النقاط` refresh without a page reload.
@@ -535,8 +538,32 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
    correcting `PORT`, allowing both loopback origins plus configurable extra origins, sending the
    Private-Network preflight header, adding `npm start`, and a clearer UI network-error message.
 
+### Dead-code audit & naming pass (latest milestone)
+- **Unused imports/locals removed (client):** redundant `React` default imports in `Navbar`, `Footer`,
+  `Hero`, `Facilities`, `WelcomeMessage`; unused outer `user` destructure in `DashboardSidebar` (the
+  value still reaches `SidebarContent` via props); dead `error` state + alert block in
+  `StudentDirectory` (real errors come from `deletion.error`). `npx tsc --noEmit --noUnusedLocals
+  --noUnusedParameters` is clean.
+- **Orphan code removed (client):** `shared/StudentScorePanel.tsx` and `shared/ScoreAdjustForm.tsx`
+  had no importers after the CV points tab was removed — `ScoreEvaluationModal` is now the single
+  score-adjustment UI. Removed the unused `pointsToNextMilestone()` helper from `scoreSystem.ts`.
+- **Dead helpers removed (server):** `validateLogin()` (login route is 410), `findUserByEmail()` and
+  `findCredentialByUserId()` (old custom-login leftovers), plus the unused `export { ObjectId }`
+  re-export in `utils/scoreValidation.js`. Schemas, RBAC and API contracts are unchanged.
+- **Kept intentionally:** `OBSOLETE_DETAIL_FIELDS` still `$unset`s removed personal fields; obsolete
+  field names elsewhere in this document are historical removal notes, not live fields.
+- **Readability renames** (same folders; no App Router special filenames touched):
+  | Before | After |
+  |---|---|
+  | `(root)/Home/welcomeMsg.tsx` / `WelcomeMsg` | `(root)/Home/WelcomeMessage.tsx` / `WelcomeMessage` |
+  | `shared/WMark.tsx` / `WMark` | `shared/BrandMark.tsx` / `BrandMark` |
+  | `shared/StudentPointsDetailView.tsx` | `shared/StudentScoreDetailView.tsx` |
+  All importers updated: `(root)/page.tsx`, `WamyLoader`, `not-found.tsx`,
+  `points/[studentId]/page.tsx`.
+
 ## 6. Verification performed
 - `node --check` all server files; `npx tsc --noEmit`; `npm run build` — all pass.
+- `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` — clean (no unused imports/locals).
 - `node seed-manager.mjs` — legacy `users` dropped; manager present in `user` with credential
   verified. DB collections after server start: `account, session, student_*, user, verification`
   (no `users`).

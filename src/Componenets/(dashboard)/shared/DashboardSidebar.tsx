@@ -29,7 +29,7 @@ interface DashboardSidebarProps {
 }
 
 export default function DashboardSidebar(props: DashboardSidebarProps) {
-  const { collapsed, mobileOpen, onCloseMobile, user } = props;
+  const { collapsed, mobileOpen, onCloseMobile } = props;
 
   return (
     <>

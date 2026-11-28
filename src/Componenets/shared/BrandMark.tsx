@@ -2,7 +2,7 @@
  * Refined W mark inspired by the Wamy logo's slanted, rounded strokes.
  * Pure SVG + CSS so it works in Server Components and needs no JS.
  */
-export default function WMark({ className = "" }: { className?: string }) {
+export default function BrandMark({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 132 84"

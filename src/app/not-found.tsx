@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Home, LayoutDashboard } from "lucide-react";
-import WMark from "@/Componenets/shared/WMark";
+import BrandMark from "@/Componenets/shared/BrandMark";
 
 export default function NotFound() {
   return (
@@ -14,7 +14,7 @@ export default function NotFound() {
 
         <div className="relative flex flex-col items-center">
           <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[#D5C9AE] bg-white/85 shadow-sm">
-            <WMark className="h-12 w-18" />
+            <BrandMark className="h-12 w-18" />
           </div>
 
           <p

@@ -1,15 +1,13 @@
-import FacilitiesSection from "@/Componenets/(root)/Home/Facilities";
 import HeroSection from "@/Componenets/(root)/Home/Hero";
-import WelcomeMsg from "@/Componenets/(root)/Home/welcomeMsg";
-
+import WelcomeMessage from "@/Componenets/(root)/Home/WelcomeMessage";
+import FacilitiesSection from "@/Componenets/(root)/Home/Facilities";
 
 export default function Home() {
   return (
     <>
-    <HeroSection />
-    <WelcomeMsg />
-    <FacilitiesSection/>
-
+      <HeroSection />
+      <WelcomeMessage />
+      <FacilitiesSection />
     </>
   );
 }

@@ -21,7 +21,6 @@ export default function StudentDirectory({
 }) {
   const actor = useDashboardUser();
   const [completion, setCompletion] = useState<Record<string, number>>({});
-  const [error, setError] = useState("");
 
   const removeRow = useCallback((id: string) => onDeleted?.(id), [onDeleted]);
   const deletion = useUserDeletion(removeRow);
@@ -118,12 +117,6 @@ export default function StudentDirectory({
           </tbody>
         </table>
       </div>
-
-      {error && (
-        <p role="alert" className="rounded-xl border border-[#DE2F2C]/25 bg-[#FDE8E7] px-4 py-3 text-sm text-[#931815]">
-          {error}
-        </p>
-      )}
 
       <ConfirmDeleteModal
         user={deletion.target}
