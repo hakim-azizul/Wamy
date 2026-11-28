@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowRight, FileUser, Pencil, Trophy } from "lucide-react";
+import { ArrowRight, Pencil } from "lucide-react";
 import {
   apiFetch,
   type StudentDetailsBundleResponse,
@@ -13,10 +13,8 @@ import { ROLE_BADGE_CLASSES, ROLE_LABELS } from "@/lib/labels";
 import { useDashboardUser } from "./DashboardShell";
 import StudentDetailsViewer from "./StudentDetailsViewer";
 import StudentEditModal from "./StudentEditModal";
-import StudentScorePanel from "./StudentScorePanel";
 
-type CvTab = "details" | "scores";
-
+/** Office-only full student file. Points live in the dedicated /dashboard/points/[studentId] route. */
 export default function StudentCvPage() {
   const params = useParams<{ userId: string }>();
   const userId = params.userId;
@@ -24,7 +22,6 @@ export default function StudentCvPage() {
   const [bundle, setBundle] = useState<StudentDetailsBundleResponse | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
-  const [tab, setTab] = useState<CvTab>("details");
 
   useEffect(() => {
     let active = true;
@@ -57,11 +54,11 @@ export default function StudentCvPage() {
             ملف الطالب الكامل
           </h1>
           <p className="text-sm text-[#3E5E4D]">
-            التفاصيل الشخصية والأكاديمية ونظام النقاط في مكان واحد.
+            التفاصيل الشخصية والأكاديمية والمهارات والإنجازات في مكان واحد.
           </p>
         </div>
 
-        {canEdit && bundle && tab === "details" && (
+        {canEdit && bundle && (
           <button
             type="button"
             onClick={() => setEditing(true)}
@@ -92,33 +89,6 @@ export default function StudentCvPage() {
         </div>
       )}
 
-      <nav className="flex flex-wrap gap-2" aria-label="تبويبات ملف الطالب">
-        <button
-          type="button"
-          onClick={() => setTab("details")}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-bold transition-colors ${
-            tab === "details"
-              ? "border-[#1E4831] bg-[#1E4831] text-[#F9F5EC]"
-              : "border-[#D5C9AE] bg-white text-[#3E5E4D] hover:border-[#1E4831]"
-          }`}
-        >
-          <FileUser className="h-4 w-4" />
-          التفاصيل
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("scores")}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-bold transition-colors ${
-            tab === "scores"
-              ? "border-[#1E4831] bg-[#1E4831] text-[#F9F5EC]"
-              : "border-[#D5C9AE] bg-white text-[#3E5E4D] hover:border-[#1E4831]"
-          }`}
-        >
-          <Trophy className="h-4 w-4" />
-          نظام النقاط
-        </button>
-      </nav>
-
       {error && (
         <p role="alert" className="rounded-xl border border-[#DE2F2C]/25 bg-[#FDE8E7] px-4 py-3 text-sm font-medium text-[#931815]">
           {error}
@@ -129,20 +99,9 @@ export default function StudentCvPage() {
         <WamyLoader label="جاري تحميل الملف..." variant="compact" />
       )}
 
-      {bundle && tab === "details" && <StudentDetailsViewer bundle={bundle} />}
+      {bundle && <StudentDetailsViewer bundle={bundle} />}
 
-      {bundle && tab === "scores" && (
-        <StudentScorePanel
-          studentUserId={userId}
-          student={
-            bundle.user
-              ? { name: bundle.user.name, email: bundle.user.email, score: (bundle.user as { score?: number }).score }
-              : null
-          }
-        />
-      )}
-
-      {bundle && editing && tab === "details" && (
+      {bundle && editing && (
         <StudentEditModal
           userId={userId}
           bundle={bundle}

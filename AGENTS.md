@@ -49,8 +49,12 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
 
 ### Student CV page & office edits
 - `عرض الملف` on student rows now **navigates** to `/dashboard/students/[userId]` (shared route for
-  manager + supervisor), which renders the full CV/profile sheet: read-only `user` fields plus all
-  5 modular detail sections via `StudentDetailsViewer`. The old inline viewer/modal was removed.
+  manager + supervisor), which renders only the full student file: canonical `user` fields plus all
+  4 modular detail sections via `StudentDetailsViewer`. The old inline viewer/modal was removed.
+- The `نظام النقاط` **tab and tab panel were removed** from the CV page for both manager and
+  supervisor: no embedded score meter, `تعديل الدرجة` form, or `سجل النقاط` inside `ملف الطالب
+  الكامل`. Points remain available through the dedicated `/dashboard/points/[studentId]` route and
+  its sidebar link. The header subtitle no longer mentions نظام النقاط.
 - `DashboardShell` role guard allows the shared `/dashboard/students/...` segment for office roles;
   students are redirected to `/dashboard`.
 - Office roles can click `تعديل` on the CV page to open an RTL `StudentEditModal`: choose a detail
@@ -93,8 +97,8 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   read via `useSearchParams()` and updated with `useRouter().replace(pathname + query, { scroll:
   false })` so it survives reloads and back/forward; `score-desc` is the default (no query param).
   Both list pages wrap `ScoreManagementView` in `<Suspense>` (required for `useSearchParams`).
-- Student CV page tabs: `التفاصيل` (profile + Edit modal) and `نظام النقاط` (unified card, adjust
-  form, history).
+- Student CV page: details only (no points tab). The dedicated `/dashboard/points/[studentId]` page
+  shows the unified score meter, evaluation modal and history.
 - **Unified Score & Evaluation Scale Card** (`shared/ScoreMilestoneCard.tsx`): one light
   glassmorphism RTL card with current score, current status badge, a **single next-positive-station
   card** (never both counters at once), plus a **diverging horizontal scale** centered on
@@ -106,8 +110,8 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   - `100–149` → «قائد» (150), remaining `150 - score`.
   - `150–199` → «نجم السكن» (200+), remaining `200 - score`.
   - `>= 200` → concise top-tier achieved state (no negative counter).
-  Placed directly above `سجل النقاط` on the student route, CV score tab, and office scores view.
-  Replaced the old vertical `ScoreRoadmap.tsx` and the earlier checklist-style strip.
+  Placed directly above `سجل النقاط` on the student route and the dedicated office points detail
+  route (`/dashboard/points/[studentId]`). Replaced the old vertical `ScoreRoadmap.tsx`.
 - **Diverging scale behavior:** مبتدئ (100) is the neutral midpoint of a **single continuous rail**
   colored across its whole length: red → warm orange → amber on the left, neutral sand at the
   center, then **gradually** soft green → medium green → deep green on the right. Penalty stations
@@ -127,7 +131,7 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
 - Color coding: increases=soft green; decreases `بسيطة`=amber/yellow, `متوسطة`=warm orange,
   `جسيمة`=soft red; severity badge shown on decreases only. `سجل النقاط` keeps newest-to-oldest order.
 - `ScoreHistory` takes `showActor` (default `false`); the modifier name renders inline
-  **only for managers** (`/dashboard/points/[studentId]`, CV score tab when actor is manager).
+  **only for managers** (`/dashboard/points/[studentId]`).
   Supervisors and students never render the attribution block/label.
 - **Compact bank-style rows:** each transaction is a **single horizontal line** (`flex
   items-center justify-between`, `flex-nowrap`, `whitespace-nowrap`, `truncate` on the reason) with
@@ -321,8 +325,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `shared/StudentDirectory.tsx` — `عرض الملف` is now a `Link` to `/dashboard/students/<id>`;
   Delete action retained for manager/supervisor with the same modal; used by
   `manager/StudentsView.tsx` and `supervisor/StudentsView.tsx`.
-- `shared/StudentCvPage.tsx` — **created**: client CV page fetching `GET /api/student-details/:id`,
-  header with student name/email, completion, `تعديل` button (office roles only), error/loading.
+- `shared/StudentCvPage.tsx` — client CV page fetching `GET /api/student-details/:id`; header with
+  name/email, `تعديل` button (office roles only), details viewer only — no tabs or embedded points UI.
 - `shared/StudentEditModal.tsx` — **created**: RTL modal with category selector for the 5 sections,
   pre-filled fields per selected category, read-only canonical user fields, PATCH submit, busy/error
   states, closes and refreshes CV on success.
@@ -330,7 +334,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - Score components (`shared/`): `ScoreAdjustForm.tsx` (direction toggle, conditional severity
   dropdown only for decreases), `ScoreHistory.tsx` (bank-style color-coded rows),
   **`ScoreMilestoneCard.tsx`** (unified score + status + remaining badges + horizontal strip;
-  replaced removed `ScoreRoadmap.tsx`), `StudentScorePanel.tsx` (CV score tab),
+  replaced removed `ScoreRoadmap.tsx`), `StudentScorePanel.tsx` (dedicated office points detail),
   `ScoreManagementView.tsx` (office compact card list + URL sorting, no lower meter/history),
   `StudentPointsDetailView.tsx` (office points detail page with «تقييم» button + instant refresh),
   `ScoreEvaluationModal.tsx` (**created**: RTL light-theme modal with `زيادة` / `خصم` tabs,
@@ -351,7 +355,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - Routes: `dashboard/manager/scores/page.tsx`, `dashboard/supervisor/scores/page.tsx`,
   `dashboard/student/scores/page.tsx`.
 - `lib/dashboardNav.ts` — `نظام النقاط` added for all three roles.
-- `StudentCvPage.tsx` — now has `التفاصيل` / `نظام النقاط` tabs with the score panel.
+- `StudentCvPage.tsx` — points tab/panel removed; details render directly for manager and supervisor.
 - `student/StudentOverview.tsx` — score card links to `/dashboard/student/scores`.
 - `shared/DashboardShell.tsx` — role guard updated to permit `/dashboard/students/...` for manager
   and supervisor only.
