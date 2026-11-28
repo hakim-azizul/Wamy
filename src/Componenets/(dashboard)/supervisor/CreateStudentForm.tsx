@@ -12,8 +12,6 @@ const EMPTY_FORM = {
   email: "",
   password: "",
   phone: "",
-  roomNumber: "",
-  flatNumber: "",
 };
 
 export default function CreateStudentForm() {
@@ -37,9 +35,7 @@ export default function CreateStudentForm() {
           name: form.name.trim(),
           email: form.email.trim().toLowerCase(),
           password: form.password,
-          phone: form.phone.trim() || null,
-          roomNumber: form.roomNumber.trim(),
-          flatNumber: form.flatNumber.trim(),
+          phone: form.phone.trim(),
         }),
       });
       // Hand success feedback to the role-specific students list, then navigate there.
@@ -106,29 +102,6 @@ export default function CreateStudentForm() {
             onChange={(value) => setForm({ ...form, phone: value })}
             placeholder="+20 1xxxxxxxxx"
           />
-          <TextField
-            name="roomNumber"
-            label="رقم الغرفة"
-            ltr
-            required
-            value={form.roomNumber}
-            onChange={(value) => setForm({ ...form, roomNumber: value })}
-            placeholder="مثال: 204"
-          />
-          <TextField
-            name="flatNumber"
-            label="رقم الشقة"
-            ltr
-            required
-            value={form.flatNumber}
-            onChange={(value) => setForm({ ...form, flatNumber: value })}
-            placeholder="مثال: 3"
-          />
-
-          <p className="rounded-xl border border-[#1E4831]/15 bg-[#DCE6E0] px-4 py-3 text-xs text-[#3E5E4D] sm:col-span-2">
-            رقم الغرفة والشقة يُخزّنان في حساب الطالب ويظهران بعد ذلك للقراءة فقط في بياناته.
-          </p>
-
           {error && <FormMessage text={error} tone="error" />}
           {success && <FormMessage text={success} tone="success" />}
 

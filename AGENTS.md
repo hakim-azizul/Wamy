@@ -1,3 +1,9 @@
+> **MANDATORY CONTEXT-FIRST RULE:** Before editing ANY file in `wamy-client` or `wamy-server`,
+> agents MUST first read this `AGENTS.md` **in full** and inspect the relevant existing files,
+> schemas, role permissions, API contracts, and UI conventions in both repositories. Never assume
+> what the current implementation looks like — preserve all finalized decisions and recent changes
+> documented here and in the code, and update this file after every task.
+
 # WamyDorm — Project Context (single source of truth)
 
 This is the **only** `AGENTS.md` in the workspace and documents BOTH repositories:
@@ -26,8 +32,9 @@ native MongoDB driver). Keep it updated after every milestone. Do NOT create `wa
   No HMAC secret or token issuer exists on wamy-server; `POST /api/auth/login` there returns 410.
 - Managed account creation (manager -> supervisor, supervisor -> student) goes through
   **Better Auth's native sign-up** (`POST {clientAuthUrl}/api/auth/sign-up/email`), then app fields
-  (`role`, `status`, `phone`, `createdBy`) are patched onto the same `user` doc. Student-only fields
-  (`score`, `roomNumber`, `flatNumber`) are attached ONLY when `role === "student"`.
+  (`role`, `status`, `phone`, `createdBy`) are patched onto the same `user` doc. `score` is attached
+  only for students. `roomNumber`/`flatNumber` are student-only but start as `null` at creation and
+  are assigned later by office roles through `StudentEditModal`.
 
 ### Roles & permissions (3 roles)
 | Role | May create | May view / edit | May delete |
@@ -37,8 +44,9 @@ native MongoDB driver). Keep it updated after every milestone. Do NOT create `wa
 | `student` | nothing | own account + own 4-section bundle (PUT; passport/iqama fields blocked); own score history | nobody (403) |
 
 `status` is `active | suspended` (default `active`); `createdBy` is the creator's **name**.
-`score?`, `roomNumber?`, `flatNumber?` exist ONLY on student docs. Never require, send, validate,
-or attach a score/room/flat for `manager` or `supervisor` anywhere (client or server).
+`score?`, `roomNumber?`, `flatNumber?` exist ONLY on student docs. `score` is never sent by clients.
+`roomNumber`/`flatNumber` are unassigned (`null`) at creation and are written only through the
+office edit API (manager/supervisor) — never during Add Student.
 Public sign-up UI is OFF.
 
 ### Cascading user deletion
@@ -68,8 +76,11 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   closes; student-submitted details remain read-only in `StudentDetailsViewer`.
 
 ### Student room / flat ownership
-- The supervisor assigns `roomNumber` and `flatNumber` when creating a student account; they are
-  stored on the Better Auth `user` document as the canonical source.
+- **Add Student does NOT collect room/flat any more.** Both start as `null` on the canonical `user`
+  document. Supervisors/managers assign or update `roomNumber`, `flatNumber`, `phone` and passport
+  fields exclusively through `تعديل بيانات المكتب` / `StudentEditModal` (office edit API).
+- `wamy-client/src/Componenets/(dashboard)/supervisor/CreateStudentForm.tsx` keeps only name, email,
+  password and phone, and still redirects to the role-specific students list after creation.
 - `student_personal_info` no longer stores `flatNo`/`roomNo`. The modular student detail bundle
   (`GET /api/student-details/...`) includes a read-only `user` object `{ name, email, roomNumber,
   flatNumber }` fetched live from `userCollection()`; the student profile form and manager/
@@ -198,8 +209,10 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `STUDENT_DETAIL_COLLECTIONS`, `SECTION_KEYS`, `studentDetailsCollection()`,
   `ensureIndexes()` (student detail `userId` indexes only), `closeMongoDB()`.
 - `services/users.js` — reads `user`/`account`; `findCredentialByUserId()`; `createUser()` calls
-  Better Auth sign-up then patches app fields; attaches `score`/`roomNumber`/`flatNumber` ONLY for
-  students; `listUsers()`, `updateStudentScore()`, `promoteSupervisorToManager()`; **`deleteUserCascade()`** removes `user` +
+  Better Auth sign-up then patches app fields; attaches `score` for students and initializes
+  `roomNumber`/`flatNumber` to `null` (office edit assigns them later); `listUsers()`,
+  `updateUserOfficeFields()` (room/flat/phone), `updateStudentScore()`,
+  `promoteSupervisorToManager()`; **`deleteUserCascade()`** removes `user` +
   `account` + `session` + (for students) all 5 detail collections by `userId`.
 - `routes/auth.js` — `GET /me` only; `POST /login` returns 410 (tokens come from Better Auth).
 - `middleware.js` — `verifyUser` **awaits `verifyToken()`**, attaches `req.claims`/`req.userId`/
@@ -217,8 +230,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `index.js` — mounts `/api/scores`.
 - `services/users.js` — cascade deletion now also removes the student's score transactions.
 - `routes/users.js` — `GET /` supports `?role=` filtering within the caller's scope;
-  `POST /students` validates required `phone` (stored on the user record), `roomNumber` and
-  `flatNumber`;
+  `POST /students` validates only name/email/password/phone — room/flat keys are ignored and default
+  to `null` on the user record;
   `PATCH /:id/score` rejects non-student targets with 400; **`PATCH /:id/promote`** is manager-only
   (`verifyUser` + `isManager`), rejects self-promotion (403), missing users (404) and non-supervisor
   targets (400), then updates `role` to `manager`; **`DELETE /:id`** enforces deletion RBAC and cascades.
@@ -233,7 +246,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `services/studentDetails.js` — bundle includes canonical `user` fields **including phone**; adds
   `patchStudentSection()` (partial `$set`, `null` clears, untouched fields preserved, upsert-safe)
   and `$unset` of obsolete fields on every personal write.
-- `utils/validation.js` — `validateStudent()` now requires `phone` at registration.
+- `utils/validation.js` — `validateStudent()` requires `phone` at registration and no longer reads
+  or requires `roomNumber`/`flatNumber`.
 - `utils/studentDetailsValidation.js` — exports `OFFICE_USER_FIELDS = roomNumber/flatNumber/phone`
   and `OFFICE_EDITABLE_FIELDS = passport fields + OFFICE_USER_FIELDS`; `validateOfficeUserFields()`
   requires non-empty trimmed strings; `validatePartialSection()` rejects student-owned fields for
@@ -290,7 +304,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `src/lib/api/api-client.ts` — token storage + `apiFetch<T>()` using `NEXT_PUBLIC_API_URL`
   (default `http://localhost:5000`); `SignInForm` calls Express `/api/auth/login` (custom route),
   stores the bearer token, and shows a clear "server not reachable" hint on network errors.
-- `src/lib/types/users.ts` — added student-only `roomNumber?`/`flatNumber?`.
+- `src/lib/types/users.ts` — student-only `roomNumber?`/`flatNumber?` typed as `string | null`
+  (null until office edit assigns them).
 - `src/lib/types/scores.ts` — **created**: `ScoreTransaction`, `ViolationSeverity`.
 - `src/lib/scoreSystem.ts` — **created**: severity labels/options, color tone helpers,
   `SCORE_LADDER`, `currentStatus()`, `pointsToNextMilestone()`.
@@ -428,7 +443,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 | POST | `/api/auth/login` | public | **deprecated — 410**; sign in via Better Auth `/api/auth/sign-in/email` |
 | GET | `/api/auth/me` | Bearer JWT | current safe user; JWT verified via Better Auth JWKS |
 | POST | `/api/users/supervisors` | manager | native Better Auth sign-up + role patch |
-| POST | `/api/users/students` | supervisor | native sign-up + student-only patch (`score`, `roomNumber`, `flatNumber`, createdBy) |
+| POST | `/api/users/students` | supervisor | native sign-up + student patch (`score` + `createdBy`); room/flat default to `null` and are set later via office edit |
 | GET | `/api/users` | auth | manager → all, supervisor → students, student → self |
 | PATCH | `/api/users/:id/score` | manager | edit student top-level `score`; 400 for non-student targets |
 | PATCH | `/api/users/:id/promote` | **manager only** | promote a `supervisor` to `manager`; 403 for non-managers/self, 404 missing, 400 wrong role; returns safe user |
