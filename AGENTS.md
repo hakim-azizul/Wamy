@@ -57,9 +57,14 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
   its sidebar link. The header subtitle no longer mentions نظام النقاط.
 - `DashboardShell` role guard allows the shared `/dashboard/students/...` segment for office roles;
   students are redirected to `/dashboard`.
-- Office roles can click `تعديل` on the CV page to open an RTL `StudentEditModal`: choose a detail
-  category, edit pre-filled fields (read-only user fields stay non-editable), then PATCH. On success
-  the CV updates in place and the modal closes.
+- **Strict field ownership:** students edit their own sections via `PUT /api/student-details/:section`;
+  supervisors/managers may **only** edit office-managed passport fields via
+  `PATCH /api/student-details/:userId/details` (strict server whitelist — any student-owned field or
+  non-`personal` section is rejected with 403). See §5 below.
+- Office roles can click `تعديل` on the CV page to open a focused RTL `StudentEditModal`: it renders
+  only Passport Number / Passport Expiry / Iqama Expiry as editable, plus read-only name/email/room/
+  flat context. No student-owned fields or section selector are present. On success the CV refreshes
+  and the modal closes; all student-submitted details remain visible read-only in `StudentDetailsViewer`.
 
 ### Student room / flat ownership
 - The supervisor assigns `roomNumber` and `flatNumber` when creating a student account; they are
@@ -213,12 +218,17 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `PATCH /:id/score` rejects non-student targets with 400; **`PATCH /:id/promote`** is manager-only
   (`verifyUser` + `isManager`), rejects self-promotion (403), missing users (404) and non-supervisor
   targets (400), then updates `role` to `manager`; **`DELETE /:id`** enforces deletion RBAC and cascades.
-- `routes/studentDetails.js` — adds **`PATCH /:userId/details`** (`verifyUser` +
-  `isManagerOrSupervisor`, 404 missing student, returns updated bundle + section).
+- `routes/studentDetails.js` — **`PUT /:section`** is student-only (passport fields blocked);
+  **`PATCH /:userId/details`** is office-only (`verifyUser` + `isManagerOrSupervisor`) with a strict
+  whitelist: section must be `personal` and all supplied keys must be in `OFFICE_EDITABLE_FIELDS`
+  (passport number / passport expiry / iqama expiry), otherwise **403**. Returns updated bundle.
 - `services/studentDetails.js` — bundle includes canonical `user` fields **including phone**; adds
   `patchStudentSection()` (partial `$set`, `null` clears, untouched fields preserved, upsert-safe)
   and `$unset` of obsolete fields on every personal write.
 - `utils/validation.js` — `validateStudent()` now requires `phone` at registration.
+- `utils/studentDetailsValidation.js` — exports `OFFICE_EDITABLE_FIELDS = PASSPORT_FIELDS`;
+  `validatePartialSection()` rejects any non-passport field for office actors and passport fields
+  for student actors.
 - `utils/studentDetailsValidation.js` — four sections; `PASSPORT_FIELDS` blocked for `student`,
   `fullNameEn`/`phone` canonical, `grade`/`progressSystem` enums, required skill tags;
   `OBSOLETE_DETAIL_FIELDS` (religion, maritalStatus, detailedAddress, personalEmail) silently
@@ -322,11 +332,17 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   selector with «أخرى» custom box; progress unit labels.
 - `shared/FormFields.tsx` — added `GradeField` and `UniversityField` (both with «أخرى» custom
   inputs) and `ReadOnlyField`.
-- `shared/StudentEditModal.tsx` / `shared/StudentDetailsViewer.tsx` — office modal/reader use inline
-  canonical read-only fields (no top account block), four sections, grade + progress units.
+- `shared/StudentEditModal.tsx` — **office-only fields only**: Passport Number / Passport Expiry /
+  Iqama Expiry editable, plus read-only name/email/room/flat context; no section selector and no
+  student-owned fields. PATCHes `{ section: "personal", fields: { passport, ... } }`.
+- `shared/StudentDetailsViewer.tsx` — read-only full student file (all four student sections),
+  canonical fields inline, grade + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.
-- `supervisor/CreateStudentForm.tsx` — required Phone, Room Number + Flat Number inputs; sends
-  `roomNumber`/`flatNumber` in the student creation payload; no score input.
+- `supervisor/CreateStudentForm.tsx` — required Phone, Room Number + Flat Number inputs; after a
+  successful create it stores the new student's name in `sessionStorage` and redirects to the
+  role-appropriate students list (`/dashboard/supervisor/students` or `/dashboard/manager/students`).
+  Both `supervisor/StudentsView.tsx` and `manager/StudentsView.tsx` read that flag on mount and show
+  an Arabic success banner.
 - `manager/UsersView.tsx` + `shared/UsersTable.tsx` — **الدرجة column removed entirely** (and the
   old inline score editor); Delete action column shown via `actorRole`/`onRequestDelete` and gated
   by `canDeleteUser` (manager never sees Delete on manager rows).
@@ -341,9 +357,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `manager/StudentsView.tsx` and `supervisor/StudentsView.tsx`.
 - `shared/StudentCvPage.tsx` — client CV page fetching `GET /api/student-details/:id`; header with
   name/email, `تعديل` button (office roles only), details viewer only — no tabs or embedded points UI.
-- `shared/StudentEditModal.tsx` — **created**: RTL modal with category selector for the 5 sections,
-  pre-filled fields per selected category, read-only canonical user fields, PATCH submit, busy/error
-  states, closes and refreshes CV on success.
+- `shared/StudentEditModal.tsx` — office-only RTL modal (passport/iqama fields + identity context),
+  PATCH submit with busy/error states, closes and refreshes CV on success.
 - `src/app/(dashboard)/dashboard/students/[userId]/page.tsx` — **created**: dedicated CV route.
 - Score components (`shared/`): `ScoreAdjustForm.tsx` (direction toggle, conditional severity
   dropdown only for decreases), `ScoreHistory.tsx` (bank-style color-coded rows),

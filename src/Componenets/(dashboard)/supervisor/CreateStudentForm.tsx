@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, type UserResponse } from "@/lib/api/api-client";
 import { FormMessage, TextField } from "../shared/FormFields";
+import { useDashboardUser } from "../shared/DashboardShell";
 
 const EMPTY_FORM = {
   name: "",
@@ -17,6 +18,7 @@ const EMPTY_FORM = {
 
 export default function CreateStudentForm() {
   const router = useRouter();
+  const actor = useDashboardUser();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -40,7 +42,13 @@ export default function CreateStudentForm() {
           flatNumber: form.flatNumber.trim(),
         }),
       });
-      setSuccess(`تم إنشاء حساب الطالب "${user.name}" بنجاح. سيقوم الطالب بتعبئة بياناته الخمسة بنفسه.`);
+      // Hand success feedback to the role-specific students list, then navigate there.
+      window.sessionStorage.setItem("wamy_student_created", user.name);
+      router.push(
+        actor?.role === "manager"
+          ? "/dashboard/manager/students"
+          : "/dashboard/supervisor/students",
+      );
       setForm(EMPTY_FORM);
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر إنشاء حساب الطالب.");

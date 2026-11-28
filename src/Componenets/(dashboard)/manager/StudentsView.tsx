@@ -9,6 +9,15 @@ import StudentDirectory from "../shared/StudentDirectory";
 export default function ManagerStudentsView() {
   const [students, setStudents] = useState<IUser[]>([]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const createdName = window.sessionStorage.getItem("wamy_student_created");
+    if (createdName) {
+      setSuccess(`تمت إضافة الطالب "${createdName}" بنجاح.`);
+      window.sessionStorage.removeItem("wamy_student_created");
+    }
+  }, []);
 
   useEffect(() => {
     apiFetch<UsersResponse>("/api/users")
@@ -26,6 +35,7 @@ export default function ManagerStudentsView() {
       </div>
 
       {error && <FormMessage text={error} tone="error" />}
+      {success && <FormMessage text={success} tone="success" />}
 
       <StudentDirectory
         students={students}

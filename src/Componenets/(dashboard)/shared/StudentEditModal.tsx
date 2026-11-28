@@ -1,71 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, X } from "lucide-react";
 import {
   apiFetch,
   type StudentDetailsBundleResponse,
 } from "@/lib/api/api-client";
-import {
-  STUDENT_DETAIL_SECTIONS,
-  type FieldMeta,
-  type SectionMeta,
-} from "@/lib/studentDetailsMeta";
-import type { StudentProfileSectionKey } from "@/lib/types/studentDetails";
-import {
-  FormMessage,
-  GradeField,
-  MetaField,
-  ReadOnlyField,
-  UniversityField,
-} from "./FormFields";
+import { FormMessage, ReadOnlyField, TextField } from "./FormFields";
 
-type FormValues = Record<string, string>;
-type SectionPayload = Record<string, unknown>;
-type Account = NonNullable<StudentDetailsBundleResponse["user"]>;
+type OfficeValues = {
+  passport: string;
+  passportExpiryDate: string;
+  iqamaExpiryDate: string;
+};
 
-function toFormValues(
-  section: SectionMeta,
-  doc: Record<string, unknown> | null,
-  account: Account | null,
-): FormValues {
-  const result: FormValues = {};
-  for (const field of section.fields) {
-    if (field.readOnly && field.source) {
-      result[field.name] = String(account?.[field.source] ?? "");
-      continue;
-    }
-    const value = doc?.[field.name];
-    if (field.type === "tags") {
-      result[field.name] = Array.isArray(value) ? value.join(", ") : "";
-    } else if (value !== null && value !== undefined) {
-      result[field.name] = String(value);
-    } else if (field.type === "select" && field.required) {
-      result[field.name] = field.options?.[0]?.value ?? "";
-    } else {
-      result[field.name] = "";
-    }
-  }
-  return result;
-}
+const dateInputValue = (value: unknown): string =>
+  value ? String(value).slice(0, 10) : "";
 
-function toPayload(section: SectionMeta, values: FormValues): SectionPayload {
-  const payload: SectionPayload = {};
-  for (const field of section.fields) {
-    if (field.readOnly) continue;
-    const raw = values[field.name] ?? "";
-    if (field.type === "tags") {
-      payload[field.name] = raw.trim() === "" ? null : raw.split(/[،,]/).map((item) => item.trim()).filter(Boolean);
-    } else if (field.type === "number") {
-      payload[field.name] = raw.trim() === "" ? null : Number(raw);
-    } else {
-      payload[field.name] = raw;
-    }
-  }
-  return payload;
-}
-
-/** Office-role edit modal: all four sections, passport/iqama editable here. */
+/**
+ * Office-only edit modal. Supervisors/managers may change ONLY the fields that
+ * are read-only for students (passport / iqama). Student-owned details stay in
+ * the read-only StudentDetailsViewer and are edited by the student themselves.
+ */
 export default function StudentEditModal({
   userId,
   bundle,
@@ -77,24 +33,17 @@ export default function StudentEditModal({
   onClose: () => void;
   onUpdated: (bundle: StudentDetailsBundleResponse) => void;
 }) {
-  const [sectionKey, setSectionKey] = useState<StudentProfileSectionKey>("personal");
-  const [valuesBySection, setValuesBySection] = useState<Record<StudentProfileSectionKey, FormValues>>(
-    () =>
-      Object.fromEntries(
-        STUDENT_DETAIL_SECTIONS.map((section) => [
-          section.key,
-          toFormValues(section, bundle[section.key] as unknown as Record<string, unknown> | null, bundle.user ?? null),
-        ]),
-      ) as Record<StudentProfileSectionKey, FormValues>,
-  );
+  const personal = bundle.personal as
+    | (Record<string, unknown> & { passport?: string; passportExpiryDate?: string; iqamaExpiryDate?: string })
+    | null;
+
+  const [values, setValues] = useState<OfficeValues>({
+    passport: personal?.passport ?? "",
+    passportExpiryDate: dateInputValue(personal?.passportExpiryDate),
+    iqamaExpiryDate: dateInputValue(personal?.iqamaExpiryDate),
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  const section = useMemo(
-    () => STUDENT_DETAIL_SECTIONS.find((item) => item.key === sectionKey) ?? STUDENT_DETAIL_SECTIONS[0],
-    [sectionKey],
-  );
-  const values = valuesBySection[section.key] ?? {};
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -104,74 +53,23 @@ export default function StudentEditModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [busy, onClose]);
 
-  function setValue(field: FieldMeta, value: string) {
-    setValuesBySection((current) => ({
-      ...current,
-      [section.key]: { ...current[section.key], [field.name]: value },
-    }));
-  }
-
-  function renderField(field: FieldMeta) {
-    if (field.readOnly && field.source) {
-      return (
-        <ReadOnlyField
-          key={field.name}
-          label={field.label}
-          value={bundle.user?.[field.source]}
-          ltr={field.ltr}
-        />
-      );
-    }
-    if (field.type === "grade" || field.type === "university") {
-      return (
-        <div key={field.name} className="space-y-1.5">
-          <label className="block text-sm font-semibold text-[#1E4831]">
-            {field.label}{field.required && <span className="mr-1 text-[#DE2F2C]">*</span>}
-          </label>
-          {field.type === "grade" ? (
-            <GradeField
-              value={values[field.name] ?? ""}
-              onChange={(value) => setValue(field, value)}
-              required={field.required}
-            />
-          ) : (
-            <UniversityField
-              value={values[field.name] ?? ""}
-              onChange={(value) => setValue(field, value)}
-              required={field.required}
-            />
-          )}
-        </div>
-      );
-    }
-    return (
-      <MetaField
-        key={field.name}
-        meta={field}
-        value={values[field.name] ?? ""}
-        onChange={(value) => setValue(field, value)}
-      />
-    );
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (values.grade === "أخرى") {
-      setError("اكتب التقدير في الخانة المخصصة لـ«أخرى».");
-      return;
-    }
-    if (values.universityName === "أخرى") {
-      setError("اكتب اسم الجامعة في الخانة المخصصة لـ«أخرى».");
-      return;
-    }
     setBusy(true);
     try {
       const updated = await apiFetch<StudentDetailsBundleResponse>(
         `/api/student-details/${userId}/details`,
         {
           method: "PATCH",
-          body: JSON.stringify({ section: section.key, fields: toPayload(section, values) }),
+          body: JSON.stringify({
+            section: "personal",
+            fields: {
+              passport: values.passport.trim(),
+              passportExpiryDate: values.passportExpiryDate,
+              iqamaExpiryDate: values.iqamaExpiryDate,
+            },
+          }),
         },
       );
       onUpdated(updated);
@@ -191,7 +89,7 @@ export default function StudentEditModal({
       aria-modal="true"
       aria-labelledby="edit-details-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#D5C9AE] bg-[#F9F5EC] shadow-2xl">
+      <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[#D5C9AE] bg-[#F9F5EC] shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-[#D5C9AE] p-6">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#1E4831]/20 bg-[#DCE6E0] text-[#1E4831]">
@@ -199,10 +97,10 @@ export default function StudentEditModal({
             </span>
             <div>
               <h2 id="edit-details-title" className="text-lg font-extrabold text-[#1E4831]">
-                تعديل بيانات الطالب
+                تعديل بيانات المكتب
               </h2>
               <p className="mt-1 text-xs text-[#657F71]">
-                اختر نوع البيانات المطلوب تعديله، ثم عدّل الحقول واحفظ.
+                تُعدّل هنا فقط البيانات التي يديرها المشرف أو المدير. بقية البيانات يدخلها الطالب بنفسه.
               </p>
             </div>
           </div>
@@ -219,28 +117,42 @@ export default function StudentEditModal({
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
-            <div className="space-y-1.5">
-              <label className="block text-sm font-bold text-[#1E4831]">نوع البيانات</label>
-              <select
-                value={section.key}
-                onChange={(event) => {
-                  setSectionKey(event.target.value as StudentProfileSectionKey);
-                  setError("");
-                }}
-                className="w-full rounded-xl border border-[#D5C9AE] bg-white px-4 py-2.5 text-sm font-semibold text-[#1E4831] outline-none focus:border-[#1E4831] focus:ring-2 focus:ring-[#1E4831]/15"
-              >
-                {STUDENT_DETAIL_SECTIONS.map((item) => (
-                  <option key={item.key} value={item.key}>{item.label}</option>
-                ))}
-              </select>
+            {/* Minimal read-only identity context */}
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-dashed border-[#B9A988] bg-[#F4EFE2] p-4 sm:grid-cols-2">
+              <ReadOnlyField label="الاسم" value={bundle.user?.name} />
+              <ReadOnlyField label="البريد الإلكتروني" value={bundle.user?.email} ltr />
+              <ReadOnlyField label="رقم الغرفة" value={bundle.user?.roomNumber} ltr />
+              <ReadOnlyField label="رقم الشقة" value={bundle.user?.flatNumber} ltr />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {section.fields.map((field) => (
-                <div key={field.name} className={field.type === "textarea" ? "sm:col-span-2" : undefined}>
-                  {renderField(field)}
-                </div>
-              ))}
+              <TextField
+                name="office-passport"
+                label="رقم الجواز / الهوية"
+                ltr
+                required
+                value={values.passport}
+                onChange={(value) => setValues((current) => ({ ...current, passport: value }))}
+                placeholder="مثال: A12345678"
+              />
+              <TextField
+                name="office-passport-expiry"
+                label="تاريخ انتهاء الجواز"
+                type="date"
+                ltr
+                required
+                value={values.passportExpiryDate}
+                onChange={(value) => setValues((current) => ({ ...current, passportExpiryDate: value }))}
+              />
+              <TextField
+                name="office-iqama-expiry"
+                label="تاريخ انتهاء الإقامة"
+                type="date"
+                ltr
+                required
+                value={values.iqamaExpiryDate}
+                onChange={(value) => setValues((current) => ({ ...current, iqamaExpiryDate: value }))}
+              />
             </div>
 
             {error && <FormMessage text={error} tone="error" />}
@@ -250,9 +162,9 @@ export default function StudentEditModal({
             <button
               type="submit"
               disabled={busy}
-              className="cursor-pointer rounded-xl bg-[#DE2F2C] px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-[#BD221F] disabled:cursor-not-allowed disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-[#1E4831] px-6 py-2.5 text-sm font-bold text-[#F9F5EC] transition-all hover:bg-[#132F20] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {busy ? "جارٍ الحفظ..." : "حفظ التعديلات"}
+              {busy ? "جارٍ الحفظ..." : "حفظ بيانات المكتب"}
             </button>
             <button
               type="button"
