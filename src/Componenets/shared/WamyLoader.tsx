@@ -47,14 +47,14 @@ export default function WamyLoader({
         </p>
 
         <div className="mt-4 flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1E4831]" />
+          <span className="wam-dot h-1.5 w-1.5 rounded-full bg-[#1E4831]" />
           <span
-            className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3E5E4D]"
-            style={{ animationDelay: "180ms" }}
+            className="wam-dot h-1.5 w-1.5 rounded-full bg-[#3E5E4D]"
+            style={{ animationDelay: "150ms" }}
           />
           <span
-            className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#657F71]"
-            style={{ animationDelay: "360ms" }}
+            className="wam-dot h-1.5 w-1.5 rounded-full bg-[#657F71]"
+            style={{ animationDelay: "300ms" }}
           />
         </div>
       </div>

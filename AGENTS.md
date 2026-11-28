@@ -211,8 +211,10 @@ with that `userId`. Client delete buttons call this endpoint ONLY after an RTL c
 ### Client (wamy-client)
 - **Global views:** `src/app/loading.tsx` now renders the shared branded loader; `not-found.tsx` is
   the warm hostel-themed RTL 404 card with `404` indicator and Home / Dashboard / Sign-in links.
-  `src/app/globals.css` holds `wam-draw`/`wam-float`/`wam-breathe` keyframes with a
-  `prefers-reduced-motion: reduce` fallback. These are global app files and do not alter
+  `src/app/globals.css` holds continuously looping `wam-loop` (stroke draw → hold → clear,
+  infinite), `wam-float` (mark), and `wam-dot-bounce` (staggered dots, infinite) keyframes with a
+  `prefers-reduced-motion: reduce` fallback that shows the finished mark and still dots.
+  The W mark and dots keep animating for as long as the loader is mounted. These are global app files and do not alter
   `(root)` or `(dashboard)` layouts.
 - **Shared branded loader:** `src/Componenets/shared/WamyLoader.tsx` (with `WMark.tsx` colocated)
   provides `fullscreen` and `compact` variants (animated W mark + RTL label + pulsing dots). It is
