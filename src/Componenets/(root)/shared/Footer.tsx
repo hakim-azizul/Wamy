@@ -100,7 +100,7 @@ export default function Footer() {
         </div>
 
         {/* নিচের কপিরাইট বার */}
-        <div className="flex flex-col items-center justify-center gap-1.5 border-t border-[#C9BC9E] pt-5 text-center text-[11px] text-[#3E5E4D] md:gap-2 md:pt-6 md:text-xs">
+        <div className="flex flex-col items-center justify-center gap-1.5 border-t border-[#C9BC9E] pt-5 text-center text-[11px] text-[#3E5E4D] md:flex-row md:items-center md:justify-between md:gap-4 md:pt-6 md:text-xs">
           <p>
             © {new Date().getFullYear()} الندوة العالمية للشباب الإسلامي — السكن
             الجامعي. جميع الحقوق محفوظة.

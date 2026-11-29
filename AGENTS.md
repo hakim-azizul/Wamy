@@ -368,8 +368,9 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   **side-by-side in the same row** with `gap-x-4 gap-y-5`. `min-w-0` plus `break-words`/`break-all`,
   smaller text (`text-[11px]`) and smaller icon tiles keep the Cairo address, email and phone from
   overflowing. At `lg` the original 12-column layout (5 / 3 / 4) and larger spacing return.
-  Both bottom copyright lines stay centered via `flex flex-col items-center justify-center
-  text-center` on mobile **and** desktop. RTL alignment, content and routes are unchanged.
+  The bottom copyright bar is `flex flex-col items-center justify-center text-center` below `md`
+  (both lines stacked and centered) and `md:flex-row md:items-center md:justify-between` on wider
+  viewports (both lines on one row at opposite ends). RTL alignment, content and routes are unchanged.
 - **Hero CTA buttons:** `(root)/Home/Hero.tsx` now has **«تسجيل الدخول»** (primary red) → `/signin`
   and **«لوحة التحكم»** (outline) → `/dashboard`; both use `useRouter().push` in this client
   component. The old «قدم الآن» / «استكشف السكن» placeholder CTAs were removed. `/dashboard` is
@@ -604,6 +605,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Footer copyright milestone: `npx tsc --noEmit` + `npm run build` pass; stacked/centered `< md`,
+  single-row `justify-between` at `md+`.
 - Footer two-column milestone: `npx tsc --noEmit` + `npm run build` pass; full-width brand,
   side-by-side quick links + contact below it, centered copyright, desktop grid unchanged.
 - Footer responsive milestone: `npx tsc --noEmit` + `npm run build` pass; compact `< md` spacing,
