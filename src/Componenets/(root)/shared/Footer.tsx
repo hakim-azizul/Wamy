@@ -2,21 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Mail, Phone, ShieldCheck, ArrowUpLeft } from "lucide-react";
-import { useAuthStatus } from "@/lib/useAuthStatus";
-import AuthDashboardAction from "./AuthDashboardAction";
+import { MapPin, Mail, Phone } from "lucide-react";
 
 export default function Footer() {
-  const auth = useAuthStatus();
-
   const quickLinks = [
     { label: "من نحن", href: "#about" },
     { label: "حياة الطالب", href: "#student-life" },
   ];
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
   return (
     <footer
@@ -48,15 +40,6 @@ export default function Footer() {
               بيئة سكنية وتعليمية آمنة للطلاب الدوليين في مصر، تجمع بين
               الاستقرار الأكاديمي، والرعاية اليومية، والروح الأخوية الممتدة.
             </p>
-
-            {/* প্রশাসনিক প্রবেশাধিকারের সংক্ষিপ্ত নোট */}
-            <div className="inline-flex items-center gap-2.5 rounded-2xl border border-[#D5C9AE] bg-[#FAF7F2] px-4 py-2.5 text-xs font-medium text-[#3E5E4D] shadow-2xs">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1E4831]" />
-              <span>
-                دخول الطلاب والمشرفين يتم عبر البريد الإلكتروني وكلمة المرور
-                المعتمدة من الإدارة.
-              </span>
-            </div>
           </div>
 
           {/* মাঝের অংশ: روابط سريعة (৩ কলাম) */}
@@ -78,7 +61,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* বাম পাশ: تواصل معنا ও দ্রুত অ্যাকশন (৪ কলাম) */}
+          {/* বাম পাশ: تواصل معنا (৪ কলাম) */}
           <div className="lg:col-span-4 space-y-4">
             <h3 className="text-base font-extrabold text-[#1E4831]">
               تواصل معنا
@@ -113,21 +96,6 @@ export default function Footer() {
                 </span>
               </li>
             </ul>
-
-            {/* একক অ্যাকসেন্ট CTA বাটন */}
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <AuthDashboardAction auth={auth} variant="cta" />
-
-              <button
-                type="button"
-                onClick={scrollToTop}
-                aria-label="العودة إلى الأعلى"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#B9A988] bg-[#FAF7F2] px-4 py-2.5 text-sm font-semibold text-[#1E4831] transition-all hover:bg-[#1E4831] hover:text-[#FAF7F2] cursor-pointer"
-              >
-                <span>الأعلى</span>
-                <ArrowUpLeft className="h-4 w-4" />
-              </button>
-            </div>
           </div>
         </div>
 

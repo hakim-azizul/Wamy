@@ -358,7 +358,11 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   only real home-page anchors — `#about` (من نحن, in `WelcomeMessage`) and `#student-life`
   (حياة الطالب, in `Facilities`). Dead placeholder links `#gallery`, `#apply` and `#faq` were
   removed. The logo still links to `/`; the only auth links are `/signin` and `/dashboard`.
-  Footer's obsolete "passport number" login note now correctly says البريد الإلكتروني وكلمة المرور.
+- **Footer simplified:** `(root)/shared/Footer.tsx` keeps only the brand block, `روابط سريعة` and
+  `تواصل معنا`. Removed the login-notice badge under the brand description and the bottom action
+  cluster (welcome text, `لوحة التحكم` CTA, `الأعلى` scroll-to-top button), plus the now-unused
+  `ShieldCheck`/`ArrowUpLeft` icons, `useAuthStatus`, `AuthDashboardAction` and `scrollToTop`
+  handler. The copyright bar, grid columns and RTL alignment are unchanged.
 - **Hero CTA buttons:** `(root)/Home/Hero.tsx` now has **«تسجيل الدخول»** (primary red) → `/signin`
   and **«لوحة التحكم»** (outline) → `/dashboard`; both use `useRouter().push` in this client
   component. The old «قدم الآن» / «استكشف السكن» placeholder CTAs were removed. `/dashboard` is
@@ -434,12 +438,12 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `useAuthStatus()` itself). While `checking` is true it renders a neutral placeholder so a
   logged-in user never flashes the sign-in action. Signed out → "تسجيل الدخول" → `/signin`;
   signed in → "لوحة التحكم" → `/dashboard`. Variants: `pill` (desktop navbar), `menu` (mobile
-  menu, closes the menu on navigation), `cta` (footer). **The landing navbar shows no greeting**
-  in either variant; only the footer `cta` variant still renders "مرحبًا، <user name>" beside its
-  dashboard link. RTL styling is preserved.
+  menu, closes the menu on navigation), `cta` (available but currently unused after the footer
+  simplification). **No landing navigation surface shows a greeting** — the navbar never did, and
+  the footer no longer renders the auth action at all. RTL styling is preserved.
 - `(root)/shared/Navbar.tsx` — calls `useAuthStatus()` **once** and passes that same `auth` object
   to both the desktop pill and the mobile-menu item, so the two can never show mismatched state.
-  `Footer.tsx` does the same for its `cta` variant. No duplicated auth logic and no separate
+  `Footer.tsx` is now presentational only (no auth hook). No duplicated auth logic and no separate
   desktop/mobile sign-in routes.
 - `src/app/(dashboard)/dashboard/student/profile/page.tsx` — wraps `ProfileForm` in `Suspense`
   (required for `useSearchParams()`).
@@ -588,10 +592,12 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   detour for logged-in users, on either screen size.
 - Authenticated nav shows only the `لوحة التحكم` link; unauthenticated nav shows `تسجيل الدخول`.
   The `مرحبًا، <name>` greeting was later removed from the landing navbar (desktop pill + mobile
-  menu); it remains only in the footer CTA and the authenticated dashboard/sidebar. Dead nav
+  menu) and from the footer, which no longer renders any auth action; it remains only in the
+  authenticated dashboard/sidebar. Dead nav
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Footer cleanup milestone: `npx tsc --noEmit` + `npm run build` pass; no unused imports/locals.
 - Hero CTA milestone: `npx tsc --noEmit` + `npm run build` pass; Sign In → `/signin` and Dashboard
   → `/dashboard` (guarded), no route/folder changes.
 - `node --check` all server files; `npx tsc --noEmit`; `npm run build` — all pass.
