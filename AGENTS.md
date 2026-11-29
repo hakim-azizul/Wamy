@@ -362,12 +362,14 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `تواصل معنا`. Removed the login-notice badge under the brand description and the bottom action
   cluster (welcome text, `لوحة التحكم` CTA, `الأعلى` scroll-to-top button), plus the now-unused
   `ShieldCheck`/`ArrowUpLeft` icons, `useAuthStatus`, `AuthDashboardAction` and `scrollToTop`
-  handler. **Compact mobile layout:** below `md` the outer padding, grid gaps, section/item
-  spacing, logo and contact icon sizes are reduced, and `روابط سريعة` is a compact wrapping
-  horizontal row (`flex flex-wrap gap-x-4 gap-y-1.5`); `md+` restores the balanced 12-column grid
-  and the stacked quick-link list. Both bottom copyright lines are centered via
-  `flex flex-col items-center justify-center text-center` on mobile **and** desktop (the old
-  `sm:flex-row`/`justify-between` split was removed). RTL alignment and content are unchanged.
+  handler. **Responsive layout:** below `lg` the grid is an asymmetric
+  `grid-cols-[0.85fr_1.45fr]`: the brand block spans both columns full-width on top, then
+  `روابط سريعة` (narrow column, compact wrapping row) and `تواصل معنا` (wider column) sit
+  **side-by-side in the same row** with `gap-x-4 gap-y-5`. `min-w-0` plus `break-words`/`break-all`,
+  smaller text (`text-[11px]`) and smaller icon tiles keep the Cairo address, email and phone from
+  overflowing. At `lg` the original 12-column layout (5 / 3 / 4) and larger spacing return.
+  Both bottom copyright lines stay centered via `flex flex-col items-center justify-center
+  text-center` on mobile **and** desktop. RTL alignment, content and routes are unchanged.
 - **Hero CTA buttons:** `(root)/Home/Hero.tsx` now has **«تسجيل الدخول»** (primary red) → `/signin`
   and **«لوحة التحكم»** (outline) → `/dashboard`; both use `useRouter().push` in this client
   component. The old «قدم الآن» / «استكشف السكن» placeholder CTAs were removed. `/dashboard` is
@@ -602,6 +604,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Footer two-column milestone: `npx tsc --noEmit` + `npm run build` pass; full-width brand,
+  side-by-side quick links + contact below it, centered copyright, desktop grid unchanged.
 - Footer responsive milestone: `npx tsc --noEmit` + `npm run build` pass; compact `< md` spacing,
   centered copyright bar, desktop grid unchanged.
 - Footer cleanup milestone: `npx tsc --noEmit` + `npm run build` pass; no unused imports/locals.
