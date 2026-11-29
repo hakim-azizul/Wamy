@@ -219,17 +219,3 @@ export function ReadOnlyField({
   );
 }
 
-export function FormMessage({ text, tone }: { text: string; tone: "error" | "success" }) {
-  return (
-    <p
-      role="alert"
-      className={`rounded-xl border px-4 py-3 text-sm font-medium ${
-        tone === "error"
-          ? "border-[#DE2F2C]/25 bg-[#FDE8E7] text-[#931815]"
-          : "border-[#1E4831]/20 bg-[#DCE6E0] text-[#1E4831]"
-      }`}
-    >
-      {text}
-    </p>
-  );
-}

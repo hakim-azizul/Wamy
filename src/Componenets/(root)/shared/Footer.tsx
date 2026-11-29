@@ -72,7 +72,7 @@ export default function Footer() {
                 <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#D5C9AE] bg-[#FAF7F2] text-[#1E4831] md:h-8 md:w-8 md:rounded-xl">
                   <MapPin className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </span>
-                <span className="break-words">مدينة نصر، القاهرة، جمهورية مصر العربية</span>
+                <span className="wrap-break-word">مدينة نصر، القاهرة، جمهورية مصر العربية</span>
               </li>
 
               <li className="flex items-center gap-2 md:gap-3">

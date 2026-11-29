@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Minus, Plus, X } from "lucide-react";
 import {
   apiFetch,
@@ -11,7 +12,7 @@ import {
   VIOLATION_SEVERITY_OPTIONS,
 } from "@/lib/scoreSystem";
 import type { ViolationSeverity } from "@/lib/types/scores";
-import { FormMessage, TextField } from "./FormFields";
+import { TextField } from "./FormFields";
 
 type Tab = "increase" | "decrease";
 
@@ -35,7 +36,6 @@ export default function ScoreEvaluationModal({
   const [reason, setReason] = useState("");
   const [severity, setSeverity] = useState<ViolationSeverity>("simple");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -47,24 +47,22 @@ export default function ScoreEvaluationModal({
 
   function switchTab(next: Tab) {
     setTab(next);
-    setError("");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
 
     const value = Number(amount);
     if (!Number.isInteger(value) || value <= 0) {
-      setError("أدخل قيمة صحيحة أكبر من صفر.");
+      toast.warning("أدخل قيمة صحيحة أكبر من صفر.");
       return;
     }
     if (!reason.trim()) {
-      setError("السبب مطلوب.");
+      toast.warning("السبب مطلوب.");
       return;
     }
     if (reason.trim().length > SCORE_REASON_MAX_LENGTH) {
-      setError(`السبب يجب ألا يتجاوز ${SCORE_REASON_MAX_LENGTH} حرفًا.`);
+      toast.warning(`السبب يجب ألا يتجاوز ${SCORE_REASON_MAX_LENGTH} حرفًا.`);
       return;
     }
 
@@ -82,7 +80,7 @@ export default function ScoreEvaluationModal({
       onSuccess(response);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر حفظ التقييم.");
+      toast.error(err instanceof Error ? err.message : "تعذر حفظ التقييم.");
     } finally {
       setBusy(false);
     }
@@ -201,8 +199,6 @@ export default function ScoreEvaluationModal({
               {reason.length} / {SCORE_REASON_MAX_LENGTH}
             </p>
           </div>
-
-          {error && <FormMessage text={error} tone="error" />}
 
           <div className="flex flex-wrap gap-3 border-t border-[#D5C9AE] pt-4">
             <button

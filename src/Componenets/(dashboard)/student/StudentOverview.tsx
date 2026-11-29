@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   apiFetch,
   type StudentDetailsBundleResponse,
@@ -14,12 +15,11 @@ import { useDashboardUser } from "../shared/DashboardShell";
 export default function StudentOverview() {
   const user = useDashboardUser();
   const [bundle, setBundle] = useState<StudentDetailsBundleResponse | null>(null);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     apiFetch<StudentDetailsBundleResponse>("/api/student-details/me")
       .then(setBundle)
-      .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل البيانات."));
+      .catch((err) => toast.error(err instanceof Error ? err.message : "تعذر تحميل البيانات."));
   }, []);
 
   if (!user) return null;
@@ -33,12 +33,6 @@ export default function StudentOverview() {
         <h1 className="text-2xl font-extrabold text-[#1E4831] sm:text-3xl">ملفي ودرجتي</h1>
         <p className="mt-1 text-sm text-[#3E5E4D]">ملخص حسابك وبيانات السكن ودرجة المراجعة.</p>
       </div>
-
-      {error && (
-        <p role="alert" className="rounded-xl border border-[#DE2F2C]/25 bg-[#FDE8E7] px-4 py-3 text-sm text-[#931815]">
-          {error}
-        </p>
-      )}
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link

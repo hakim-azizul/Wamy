@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { ArrowUpCircle, Trash2 } from "lucide-react";
 import {
   apiFetch,
@@ -9,7 +10,7 @@ import {
 } from "@/lib/api/api-client";
 import { STATUS_BADGE_CLASSES, STATUS_LABELS } from "@/lib/labels";
 import type { IUser } from "@/lib/types/users";
-import { FormMessage, TextField } from "../shared/FormFields";
+import { TextField } from "../shared/FormFields";
 import ConfirmDeleteModal from "../shared/ConfirmDeleteModal";
 import ConfirmPromoteModal from "../shared/ConfirmPromoteModal";
 import { useDashboardUser } from "../shared/DashboardShell";
@@ -23,13 +24,11 @@ export default function SupervisorsView() {
   const actor = useDashboardUser();
   const [supervisors, setSupervisors] = useState<IUser[]>([]);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const removeRow = useCallback((id: string) => {
     setSupervisors((current) => current.filter((supervisor) => supervisor._id !== id));
-    setSuccess("تم حذف المشرف وجميع السجلات المرتبطة به.");
+    toast.success("تم حذف المشرف وجميع السجلات المرتبطة به.");
   }, []);
   const deletion = useUserDeletion(removeRow);
 
@@ -38,7 +37,7 @@ export default function SupervisorsView() {
       const data = await apiFetch<UsersResponse>("/api/users");
       setSupervisors(data.users.filter((user) => user.role === "supervisor"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تحميل المشرفين.");
+      toast.error(err instanceof Error ? err.message : "تعذر تحميل المشرفين.");
     }
   }, []);
 
@@ -47,14 +46,12 @@ export default function SupervisorsView() {
   }, [load]);
 
   const promotion = useUserPromotion((user) => {
-    setSuccess(`تمت ترقية "${user.name}" إلى مدير بنجاح.`);
+    toast.success(`تمت ترقية "${user.name}" إلى مدير بنجاح.`);
     void load();
   });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    setSuccess("");
     setSubmitting(true);
 
     try {
@@ -67,11 +64,11 @@ export default function SupervisorsView() {
           phone: form.phone.trim() || null,
         }),
       });
-      setSuccess(`تم إنشاء المشرف "${user.name}" بنجاح.`);
+      toast.success(`تم إنشاء المشرف "${user.name}" بنجاح.`);
       setForm(EMPTY_FORM);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر إنشاء المشرف.");
+      toast.error(err instanceof Error ? err.message : "تعذر إنشاء المشرف.");
     } finally {
       setSubmitting(false);
     }
@@ -124,9 +121,6 @@ export default function SupervisorsView() {
             onChange={(value) => setForm({ ...form, phone: value })}
             placeholder="+20 ..."
           />
-
-          {error && <FormMessage text={error} tone="error" />}
-          {success && <FormMessage text={success} tone="success" />}
 
           <div className="sm:col-span-2">
             <button
@@ -208,7 +202,6 @@ export default function SupervisorsView() {
       <ConfirmDeleteModal
         user={deletion.target}
         busy={deletion.busy}
-        error={deletion.error}
         onCancel={deletion.cancel}
         onConfirm={() => void deletion.confirm()}
       />
@@ -216,7 +209,6 @@ export default function SupervisorsView() {
       <ConfirmPromoteModal
         user={promotion.target}
         busy={promotion.busy}
-        error={promotion.error}
         onCancel={promotion.cancel}
         onConfirm={() => void promotion.confirm()}
       />

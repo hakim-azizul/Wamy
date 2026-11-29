@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import { ArrowUpLeft } from "lucide-react";
 import {
   apiFetch,
@@ -15,7 +16,6 @@ import {
   STATUS_LABELS,
 } from "@/lib/labels";
 import type { IUser } from "@/lib/types/users";
-import { FormMessage } from "./FormFields";
 
 const SORT_OPTIONS = [
   { value: "score-desc", label: "الدرجة (الأعلى أولًا)" },
@@ -43,7 +43,6 @@ export default function ScoreManagementView() {
   const [students, setStudents] = useState<IUser[]>([]);
   const [nationalityById, setNationalityById] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   const loadStudents = useCallback(async () => {
     setLoading(true);
@@ -67,7 +66,7 @@ export default function ScoreManagementView() {
       );
       setNationalityById(Object.fromEntries(entries));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تحميل الطلاب.");
+      toast.error(err instanceof Error ? err.message : "تعذر تحميل الطلاب.");
     } finally {
       setLoading(false);
     }
@@ -118,8 +117,6 @@ export default function ScoreManagementView() {
           اختر طالبًا لعرض درجته وسجل النقاط الخاص به.
         </p>
       </div>
-
-      {error && <FormMessage text={error} tone="error" />}
 
       <section className="rounded-2xl border border-[#D5C9AE] bg-[#F9F5EC] p-5 shadow-sm sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

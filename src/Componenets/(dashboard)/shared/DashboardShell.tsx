@@ -10,6 +10,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { AlertTriangle, Menu, RefreshCw } from "lucide-react";
 import {
   ApiError,
@@ -105,6 +106,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 
   function handleLogout() {
     clearToken();
+    toast.success("تم تسجيل الخروج بنجاح.");
     router.push("/signin");
   }
 

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { authClient, fetchAuthJwt } from "@/lib/auth-client";
 import { setToken } from "@/lib/api/api-client";
 
@@ -9,12 +10,10 @@ export default function SignInForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
     setSubmitting(true);
 
     try {
@@ -25,20 +24,21 @@ export default function SignInForm() {
       });
 
       if (result.error) {
-        setError(result.error.message || "Invalid email or password.");
+        toast.error(result.error.message || "بيانات الدخول غير صحيحة.");
         return;
       }
 
       // Exchange the session for a signed JWT that wamy-server verifies via JWKS.
       const token = await fetchAuthJwt();
       if (!token) {
-        setError("تعذر الحصول على رمز الدخول. تأكد من تفعيل JWT في Better Auth ثم حاول مرة أخرى.");
+        toast.error("تعذر الحصول على رمز الدخول. تأكد من تفعيل JWT في Better Auth ثم حاول مرة أخرى.");
         return;
       }
       setToken(token);
+      toast.success("تم تسجيل الدخول بنجاح.");
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تسجيل الدخول. حاول مرة أخرى.");
+      toast.error(err instanceof Error ? err.message : "تعذر تسجيل الدخول. حاول مرة أخرى.");
     } finally {
       setSubmitting(false);
     }
@@ -79,15 +79,6 @@ export default function SignInForm() {
           className="w-full rounded-xl border border-[#D5C9AE] bg-white px-4 py-3 text-left text-sm text-[#1E4831] outline-none transition-colors placeholder:text-[#657F71] focus:border-[#1E4831] focus:ring-2 focus:ring-[#1E4831]/15"
         />
       </div>
-
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-[#DE2F2C]/25 bg-[#FDE8E7] px-4 py-3 text-sm font-medium text-[#931815]"
-        >
-          {error}
-        </p>
-      )}
 
       <button
         type="submit"

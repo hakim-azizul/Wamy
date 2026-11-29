@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { apiFetch, type UserResponse } from "@/lib/api/api-client";
-import { FormMessage, TextField } from "../shared/FormFields";
+import { TextField } from "../shared/FormFields";
 import { useDashboardUser } from "../shared/DashboardShell";
 
 const EMPTY_FORM = {
@@ -18,14 +19,10 @@ export default function CreateStudentForm() {
   const router = useRouter();
   const actor = useDashboardUser();
   const [form, setForm] = useState(EMPTY_FORM);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    setSuccess("");
     setSubmitting(true);
 
     try {
@@ -38,8 +35,7 @@ export default function CreateStudentForm() {
           phone: form.phone.trim(),
         }),
       });
-      // Hand success feedback to the role-specific students list, then navigate there.
-      window.sessionStorage.setItem("wamy_student_created", user.name);
+      toast.success(`تمت إضافة الطالب "${user.name}" بنجاح.`);
       router.push(
         actor?.role === "manager"
           ? "/dashboard/manager/students"
@@ -47,7 +43,7 @@ export default function CreateStudentForm() {
       );
       setForm(EMPTY_FORM);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر إنشاء حساب الطالب.");
+      toast.error(err instanceof Error ? err.message : "تعذر إنشاء حساب الطالب.");
     } finally {
       setSubmitting(false);
     }
@@ -103,9 +99,6 @@ export default function CreateStudentForm() {
             onChange={(value) => setForm({ ...form, phone: value })}
             placeholder="+20 1xxxxxxxxx"
           />
-          {error && <FormMessage text={error} tone="error" />}
-          {success && <FormMessage text={success} tone="success" />}
-
           <div className="flex flex-wrap gap-3 sm:col-span-2">
             <button
               type="submit"

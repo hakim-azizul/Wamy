@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Pencil, X } from "lucide-react";
 import {
   apiFetch,
   type StudentDetailsBundleResponse,
 } from "@/lib/api/api-client";
-import { FormMessage, GradeField, ReadOnlyField, TextField } from "./FormFields";
+import { GradeField, ReadOnlyField, TextField } from "./FormFields";
 
 type OfficeValues = {
   passport: string;
@@ -51,7 +52,6 @@ export default function StudentEditModal({
     grade: bundle.academic?.grade ?? "",
   });
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -63,7 +63,6 @@ export default function StudentEditModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
     setBusy(true);
     try {
       const [personalUpdate, academicUpdate] = await Promise.all([
@@ -96,9 +95,10 @@ export default function StudentEditModal({
         ),
       ]);
       onUpdated(academicUpdate ?? personalUpdate);
+      toast.success("تم حفظ بيانات المكتب بنجاح.");
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر حفظ التعديلات.");
+      toast.error(err instanceof Error ? err.message : "تعذر حفظ التعديلات.");
     } finally {
       setBusy(false);
     }
@@ -220,7 +220,6 @@ export default function StudentEditModal({
               </div>
             </div>
 
-            {error && <FormMessage text={error} tone="error" />}
           </div>
 
           <div className="flex flex-wrap gap-3 border-t border-[#D5C9AE] bg-[#F9F5EC] p-6">

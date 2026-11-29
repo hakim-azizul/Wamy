@@ -9,13 +9,11 @@ import type { IUser } from "@/lib/types/users";
 export default function ConfirmPromoteModal({
   user,
   busy,
-  error,
   onCancel,
   onConfirm,
 }: {
   user: IUser | null;
   busy: boolean;
-  error: string;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -83,12 +81,6 @@ export default function ConfirmPromoteModal({
               </span>
             </div>
           </div>
-
-          {error && (
-            <p role="alert" className="rounded-xl border border-[#DE2F2C]/25 bg-[#FDE8E7] px-4 py-3 text-sm font-medium text-[#931815]">
-              {error}
-            </p>
-          )}
 
           <div className="flex flex-wrap gap-3 pt-2">
             <button

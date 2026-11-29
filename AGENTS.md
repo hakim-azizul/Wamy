@@ -49,6 +49,19 @@ native MongoDB driver). Keep it updated after every milestone. Do NOT create `wa
 office edit API (manager/supervisor) — never during Add Student.
 Public sign-up UI is OFF.
 
+### Notifications (sonner)
+- `sonner` is the **single notification system** for every user action and async outcome.
+  `src/app/layout.tsx` mounts `<Toaster dir="rtl" position="top-center" richColors closeButton />`
+  with Arabic typography (`var(--font-tajawal)`) and compact rounded-card styling via `toastOptions`.
+- All mutations use concise Arabic toasts: `toast.success` for add/edit/delete/save/promote/create/
+  sign-in/sign-out, `toast.error` for failed requests, and `toast.warning` for client-side validation.
+- **Legacy inline/block feedback was removed**: no success banners, status cards, or `FormMessage`
+  blocks remain. The `wamy_student_created` sessionStorage success hand-off and the "تمت إضافة
+  الطالب..." panels on both student lists are gone; the post-create redirects are untouched.
+  `FormMessage` was deleted from `shared/FormFields.tsx`; `ConfirmDeleteModal` / `ConfirmPromoteModal`
+  no longer take an `error` prop (their hooks use `toast.error`). The only retained inline red text is
+  the full-page `DashboardShell` auth error card with Retry / Login actions.
+
 ### Cascading user deletion
 `DELETE /api/users/:id` enforces the RBAC matrix above (403 forbidden, 404 missing target). On
 success it deletes the Better Auth `user` document, all `account` and `session` records with that
@@ -316,7 +329,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `src/lib/api/api-client.ts` — `getBearerToken()` refreshes the JWT from Better Auth when the
   cached one is missing/near expiry; `apiFetch` always sends `Authorization: Bearer <token>`.
 - `src/Componenets/(root)/shared/SignInForm.tsx` — signs in via `authClient.signIn.email()`,
-  fetches the JWT and stores it before navigating to `/dashboard`.
+  fetches the JWT and stores it before navigating to `/dashboard`; sign-in success/failures use
+  `toast.success` / `toast.error` instead of an inline error card.
 - `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts` — Better Auth client/handler with
   `jwtClient()`; `SignInForm` signs in through `/api/auth/sign-in/email` and stores the JWT — it no
   longer calls the removed Express `/api/auth/login` route (which returns 410). `apiFetch<T>()` uses
@@ -343,17 +357,17 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   Exports `AuthStatus = { checking, isAuthenticated, role, name }` and `useAuthStatus()`.
 - `src/lib/deletePermissions.ts` — **created**: `canDeleteUser(actorRole, target)` mirrors server
   deletion RBAC so buttons appear only for authorized rows.
-- `shared/ConfirmDeleteModal.tsx` — **created**: RTL confirmation dialog (name/email/role,
-  "تأكيد الحذف" + "إلغاء", busy/disabled state, inline error, Escape-to-cancel). No API call on
-  button click — only after Confirm.
-- `shared/useUserDeletion.ts` — **created**: shared modal state + confirmed `DELETE` call + error
-  feedback + removal callback.
+- `shared/ConfirmDeleteModal.tsx` — RTL confirmation dialog (name/email/role, "تأكيد الحذف" +
+  "إلغاء", busy/disabled state, Escape-to-cancel). No inline error block — failures are toasted by
+  the hook. No API call on button click — only after Confirm.
+- `shared/useUserDeletion.ts` — shared modal state + confirmed `DELETE` call + `toast.error` on
+  failure + removal callback (which fires `toast.success`).
 - **Supervisor → Manager promotion (UI):** `lib/api-client.ts` helper `promoteUserToManager(id)`
   (`PATCH /api/users/:id/promote`); `shared/ConfirmPromoteModal.tsx` (RTL confirmation with user
   name/email/current role, busy + error states); `shared/useUserPromotion.ts` shared flow. Actions
   appear only for `manager` actors on `supervisor` rows in `manager/UsersView.tsx` (via
   `UsersTable` `onRequestPromote`) and `manager/SupervisorsView.tsx`. On success the list is
-  refetched so the promoted user immediately shows the `مدير` badge, with Arabic success feedback.
+  refetched so the promoted user immediately shows the `مدير` badge, with a `toast.success`.
 - `src/lib/labels.ts`, `src/lib/format.ts`.
 - `src/lib/dashboardNav.ts` — single source of truth for the role -> route map (icons from
   `lucide-react`), including the four student detail sections as query-param deep links.
@@ -362,8 +376,9 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   route highlighting with `usePathname()`/`useSearchParams()` (longest-href match so `/new`
   doesn't also highlight its parent), role badge + user name + logout in the footer.
 - `DashboardShell.tsx` — renders `DashboardSidebar` (inside `Suspense`), owns collapse/mobile state,
-  keeps role guard, and now **surfaces auth/network/CORS failures** in an RTL error card with
-  Retry / Login actions instead of silently redirecting.
+  keeps role guard, and **surfaces auth/network/CORS failures** in an RTL error card with
+  Retry / Login actions instead of silently redirecting. Logout shows `toast.success` before the
+  existing `/signin` redirect; no navigation/redirect flow was changed.
 - `(root)/shared/Navbar.tsx` + `Footer.tsx` — logo src corrected to `/Logo.png`.
 - `(root)/Home/WelcomeMessage.tsx` — missing jpegs replaced with existing `/hero-building.jpeg`.
 - **Homepage section styling convention:** no horizontal dividers/borders between landing sections —
@@ -400,6 +415,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   PUT payload; التقدير shows «لم يُحدد بعد» when unset and no longer blocks academic saves; progress
   unit labels. Read-only fields now render **only label + value** — the small helper captions
   («من بيانات الحساب – للقراءة فقط» and «للقراءة فقط – يعدّله المشرف أو المدير») were removed.
+  Section saves/load failures now report through `toast.success`/`toast.error` (validation uses
+  `toast.warning`); the inline success/error banners were removed.
 - `shared/FormFields.tsx` — added `GradeField` and `UniversityField` (both with «أخرى» custom
   inputs) and `ReadOnlyField` (accepts `emptyLabel` only; no caption under the value). RTL styling,
   dashed read-only box and role-based edit restrictions are unchanged.
@@ -408,7 +425,8 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   **التقدير** as a full-width `GradeField` (dropdown + «أخرى (اكتب التقدير)» custom text); read-only
   context is name/email only. No section selector or student-owned fields. PATCHes
   `{ section: "personal", fields: { passport, ..., roomNumber, flatNumber, phone } }` plus
-  `{ section: "academic", fields: { grade } }`.
+  `{ section: "academic", fields: { grade } }`. Save/failure outcomes use `toast.success` /
+  `toast.error`; the old inline error block is gone.
 - `shared/StudentDetailsViewer.tsx` — read-only full student file (all four student sections),
   canonical fields inline, التقدير (with «لم يُحدد بعد» when unset) + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.
@@ -417,10 +435,10 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   and completing the remaining details in **ملف الطالب حسب الجواز** after account creation. The
   name field is labelled **«اسم الطالب (بالإنجليزية)»** with placeholder
   «الاسم الكامل بالإنجليزية (كما في الجواز)»; RTL alignment and the required `*` are preserved.
-  Submission, validation, API payload and other fields are unchanged. After a successful create it
-  stores the new student's name in `sessionStorage` and redirects to the role-specific students list
-  (`/dashboard/supervisor/students` or `/dashboard/manager/students`). Both list views read that flag
-  on mount and show an Arabic success banner.
+  Submission, validation, API payload, other fields and the post-create redirect are unchanged
+  (`/dashboard/supervisor/students` or `/dashboard/manager/students`). A `toast.success` now confirms
+  the creation; the old `sessionStorage` hand-off and success banners on both student lists were
+  removed.
 - `manager/UsersView.tsx` + `shared/UsersTable.tsx` — **الدرجة column removed entirely** (and the
   old inline score editor); Delete action column shown via `actorRole`/`onRequestDelete` and gated
   by `canDeleteUser` (manager never sees Delete on manager rows).
@@ -446,7 +464,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   «تقييم» button + instant refresh; renamed from `StudentPointsDetailView.tsx`), and
   `ScoreEvaluationModal.tsx` (**created**: RTL light-theme modal with `زيادة` / `خصم` tabs,
   positive amount + reason for increases, conditional `بسيطة`/`متوسطة`/`جسيمة` severity for
-  decreases, submit via `POST /api/scores`, busy/error feedback, Escape/close). The orphaned
+  decreases, submit via `POST /api/scores`, toast feedback, Escape/close). The orphaned
   `StudentScorePanel.tsx` and `ScoreAdjustForm.tsx` were removed during the cleanup pass — the
   evaluation modal is now the single score-adjustment UI.
 - On successful evaluation the detail view updates the student's score from the API response and
@@ -632,6 +650,9 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Sonner milestone: `npx tsc --noEmit` + `npm run build` pass (also with `--noUnusedLocals
+  --noUnusedParameters`); root Toaster wired, all action outcomes toasted, legacy inline feedback
+  removed, redirects untouched.
 - Add Student guidance milestone: `npx tsc --noEmit` + `npm run build` pass; passport-based subtitle
   and English-name label/placeholder only — payload and redirect unchanged.
 - Read-only caption cleanup: `npx tsc --noEmit` + `npm run build` pass; captions removed, values unchanged.

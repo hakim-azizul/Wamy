@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   apiFetch,
   type ScoreTransactionsResponse,
 } from "@/lib/api/api-client";
-import { FormMessage } from "../shared/FormFields";
 import ScoreHistory from "../shared/ScoreHistory";
 import ScoreMilestoneCard from "../shared/ScoreMilestoneCard";
 import { useDashboardUser } from "../shared/DashboardShell";
@@ -13,12 +13,11 @@ import { useDashboardUser } from "../shared/DashboardShell";
 export default function StudentScoreView() {
   const user = useDashboardUser();
   const [transactions, setTransactions] = useState<ScoreTransactionsResponse["transactions"]>([]);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     apiFetch<ScoreTransactionsResponse>("/api/scores")
       .then((data) => setTransactions(data.transactions))
-      .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل سجل النقاط."));
+      .catch((err) => toast.error(err instanceof Error ? err.message : "تعذر تحميل سجل النقاط."));
   }, []);
 
   if (!user) return null;
@@ -35,8 +34,6 @@ export default function StudentScoreView() {
 
       {/* Unified score + status + horizontal milestone track, directly above the history. */}
       <ScoreMilestoneCard score={score} />
-
-      {error && <FormMessage text={error} tone="error" />}
 
       <ScoreHistory transactions={transactions} />
     </div>

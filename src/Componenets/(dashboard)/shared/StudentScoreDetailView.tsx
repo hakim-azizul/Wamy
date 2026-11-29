@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { toast } from "sonner";
 import { ArrowRight, ClipboardList } from "lucide-react";
 import {
   apiFetch,
@@ -18,7 +19,6 @@ import {
 import type { IUser } from "@/lib/types/users";
 import WamyLoader from "@/Componenets/shared/WamyLoader";
 import { useDashboardUser } from "./DashboardShell";
-import { FormMessage } from "./FormFields";
 import ScoreEvaluationModal from "./ScoreEvaluationModal";
 import ScoreHistory from "./ScoreHistory";
 import ScoreMilestoneCard from "./ScoreMilestoneCard";
@@ -31,8 +31,6 @@ export default function StudentScoreDetailView() {
   const [nationality, setNationality] = useState("—");
   const [transactions, setTransactions] = useState<ScoreTransactionsResponse["transactions"]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [evaluating, setEvaluating] = useState(false);
 
   useEffect(() => {
@@ -50,7 +48,7 @@ export default function StudentScoreDetailView() {
         setNationality(bundle.personal?.nationality ?? "—");
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "تعذر تحميل بيانات الطالب.");
+        if (active) toast.error(err instanceof Error ? err.message : "تعذر تحميل بيانات الطالب.");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -71,14 +69,14 @@ export default function StudentScoreDetailView() {
       setStudent(users.users.find((user) => user._id === studentId) ?? null);
       setTransactions(history.transactions);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تحديث بيانات النقاط.");
+      toast.error(err instanceof Error ? err.message : "تعذر تحديث بيانات النقاط.");
     }
   }, [studentId]);
 
   function handleEvaluated(response: ScoreAdjustResponse) {
     const newScore = response.student.score ?? response.transaction.newScore;
     setStudent((current) => (current ? { ...current, score: newScore } : current));
-    setSuccess(`تم حفظ التقييم — الدرجة الحالية: ${newScore}.`);
+    toast.success(`تم حفظ التقييم — الدرجة الحالية: ${newScore}.`);
     void refresh();
   }
 
@@ -103,10 +101,7 @@ export default function StudentScoreDetailView() {
         {canEvaluate && (
           <button
             type="button"
-            onClick={() => {
-              setSuccess("");
-              setEvaluating(true);
-            }}
+            onClick={() => setEvaluating(true)}
             className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1E4831] px-5 py-2.5 text-sm font-bold text-[#F9F5EC] transition-colors hover:bg-[#132F20]"
           >
             <ClipboardList className="h-4 w-4" />
@@ -114,9 +109,6 @@ export default function StudentScoreDetailView() {
           </button>
         )}
       </div>
-
-      {error && <FormMessage text={error} tone="error" />}
-      {success && <FormMessage text={success} tone="success" />}
 
       {student && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D5C9AE] bg-[#EBE2CA] px-6 py-5">

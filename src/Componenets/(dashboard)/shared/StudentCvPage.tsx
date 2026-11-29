@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { toast } from "sonner";
 import { ArrowRight, Pencil } from "lucide-react";
 import {
   apiFetch,
@@ -20,7 +21,6 @@ export default function StudentCvPage() {
   const userId = params.userId;
   const actor = useDashboardUser();
   const [bundle, setBundle] = useState<StudentDetailsBundleResponse | null>(null);
-  const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function StudentCvPage() {
         if (active) setBundle(data);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "تعذر تحميل ملف الطالب.");
+        if (active) toast.error(err instanceof Error ? err.message : "تعذر تحميل ملف الطالب.");
       });
     return () => {
       active = false;
@@ -89,13 +89,7 @@ export default function StudentCvPage() {
         </div>
       )}
 
-      {error && (
-        <p role="alert" className="rounded-xl border border-[#DE2F2C]/25 bg-[#FDE8E7] px-4 py-3 text-sm font-medium text-[#931815]">
-          {error}
-        </p>
-      )}
-
-      {!bundle && !error && (
+      {!bundle && (
         <WamyLoader label="جاري تحميل الملف..." variant="compact" />
       )}
 

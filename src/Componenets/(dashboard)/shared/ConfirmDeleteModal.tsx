@@ -8,7 +8,6 @@ import type { IUser } from "@/lib/types/users";
 interface ConfirmDeleteModalProps {
   user: IUser | null;
   busy: boolean;
-  error: string;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -16,7 +15,6 @@ interface ConfirmDeleteModalProps {
 export default function ConfirmDeleteModal({
   user,
   busy,
-  error,
   onCancel,
   onConfirm,
 }: ConfirmDeleteModalProps) {
@@ -84,12 +82,6 @@ export default function ConfirmDeleteModal({
               </span>
             </div>
           </div>
-
-          {error && (
-            <p role="alert" className="rounded-xl border border-[#DE2F2C]/25 bg-[#FDE8E7] px-4 py-3 text-sm font-medium text-[#931815]">
-              {error}
-            </p>
-          )}
 
           <div className="flex flex-wrap gap-3 pt-2">
             <button

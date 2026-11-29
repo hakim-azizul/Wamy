@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import {
   apiFetch,
   type SectionSaveResponse,
@@ -17,7 +18,6 @@ import WamyLoader from "@/Componenets/shared/WamyLoader";
 import { formatDate } from "@/lib/format";
 import { useDashboardUser } from "../shared/DashboardShell";
 import {
-  FormMessage,
   GradeField,
   MetaField,
   ReadOnlyField,
@@ -99,8 +99,6 @@ export default function ProfileForm() {
   const [completion, setCompletion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   useEffect(() => {
     let mounted = true;
@@ -128,7 +126,7 @@ export default function ProfileForm() {
         );
       })
       .catch((err) => {
-        if (mounted) setError(err instanceof Error ? err.message : "تعذر تحميل بياناتك.");
+        if (mounted) toast.error(err instanceof Error ? err.message : "تعذر تحميل بياناتك.");
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -147,8 +145,6 @@ export default function ProfileForm() {
 
   function selectSection(index: number) {
     setActive(index);
-    setError("");
-    setSuccess("");
     const key = STUDENT_DETAIL_SECTIONS[index]?.key;
     if (key) {
       window.history.replaceState(null, "", `/dashboard/student/profile?section=${key}`);
@@ -218,11 +214,9 @@ export default function ProfileForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    setSuccess("");
 
     if (sectionValuesState.universityName === "أخرى") {
-      setError("اكتب اسم الجامعة في الخانة المخصصة لـ«أخرى».");
+      toast.warning("اكتب اسم الجامعة في الخانة المخصصة لـ«أخرى».");
       return;
     }
 
@@ -234,10 +228,10 @@ export default function ProfileForm() {
       );
       setCompleted((current) => ({ ...current, [section.key]: true }));
       setCompletion(response.completionSummary.completedSections);
-      setSuccess(`تم حفظ قسم "${section.label}" بنجاح.`);
+      toast.success(`تم حفظ قسم "${section.label}" بنجاح.`);
       if (active < total - 1) selectSection(active + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر حفظ البيانات.");
+      toast.error(err instanceof Error ? err.message : "تعذر حفظ البيانات.");
     } finally {
       setSaving(false);
     }
@@ -303,9 +297,6 @@ export default function ProfileForm() {
               </div>
             ))}
           </div>
-
-          {error && <FormMessage text={error} tone="error" />}
-          {success && <FormMessage text={success} tone="success" />}
 
           <div className="flex flex-wrap gap-3 border-t border-[#D5C9AE] pt-5">
             {active > 0 && (

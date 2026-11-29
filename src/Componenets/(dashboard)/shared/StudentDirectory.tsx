@@ -121,7 +121,6 @@ export default function StudentDirectory({
       <ConfirmDeleteModal
         user={deletion.target}
         busy={deletion.busy}
-        error={deletion.error}
         onCancel={deletion.cancel}
         onConfirm={() => void deletion.confirm()}
       />

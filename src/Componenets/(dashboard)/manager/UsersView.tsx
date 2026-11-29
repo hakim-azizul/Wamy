@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import {
   apiFetch,
   type UsersResponse,
@@ -10,7 +11,6 @@ import type { IUser } from "@/lib/types/users";
 import { useDashboardUser } from "../shared/DashboardShell";
 import ConfirmDeleteModal from "../shared/ConfirmDeleteModal";
 import ConfirmPromoteModal from "../shared/ConfirmPromoteModal";
-import { FormMessage } from "../shared/FormFields";
 import UsersTable from "../shared/UsersTable";
 import { useUserDeletion } from "../shared/useUserDeletion";
 import { useUserPromotion } from "../shared/useUserPromotion";
@@ -37,12 +37,10 @@ export default function UsersView() {
   const roleFilter: RoleFilter = isRoleFilter(rawRole) ? rawRole : "all";
 
   const [users, setUsers] = useState<IUser[]>([]);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const removeRow = useCallback((id: string) => {
     setUsers((current) => current.filter((user) => user._id !== id));
-    setSuccess("تم حذف الحساب وجميع السجلات المرتبطة به.");
+    toast.success("تم حذف الحساب وجميع السجلات المرتبطة به.");
   }, []);
   const deletion = useUserDeletion(removeRow);
 
@@ -53,7 +51,7 @@ export default function UsersView() {
       const data = await apiFetch<UsersResponse>(`/api/users${query}`);
       setUsers(data.users);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تحميل المستخدمين.");
+      toast.error(err instanceof Error ? err.message : "تعذر تحميل المستخدمين.");
     }
   }, [roleFilter]);
 
@@ -62,7 +60,7 @@ export default function UsersView() {
   }, [load]);
 
   const promotion = useUserPromotion((user) => {
-    setSuccess(`تمت ترقية "${user.name}" إلى مدير بنجاح.`);
+    toast.success(`تمت ترقية "${user.name}" إلى مدير بنجاح.`);
     void load();
   });
 
@@ -82,9 +80,6 @@ export default function UsersView() {
           عرض المديرين والمشرفين والطلاب مع إمكانية التصفية حسب الدور.
         </p>
       </div>
-
-      {error && <FormMessage text={error} tone="error" />}
-      {success && <FormMessage text={success} tone="success" />}
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -122,7 +117,6 @@ export default function UsersView() {
       <ConfirmDeleteModal
         user={deletion.target}
         busy={deletion.busy}
-        error={deletion.error}
         onCancel={deletion.cancel}
         onConfirm={() => void deletion.confirm()}
       />
@@ -130,7 +124,6 @@ export default function UsersView() {
       <ConfirmPromoteModal
         user={promotion.target}
         busy={promotion.busy}
-        error={promotion.error}
         onCancel={promotion.cancel}
         onConfirm={() => void promotion.confirm()}
       />
