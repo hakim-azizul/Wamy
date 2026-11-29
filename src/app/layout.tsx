@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Toaster
           dir="rtl"
-          position="top-center"
+          position="top-left"
           richColors
           closeButton
           toastOptions={{
