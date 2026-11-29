@@ -58,7 +58,8 @@ export default function CreateStudentForm() {
       <div>
         <h1 className="text-2xl font-extrabold text-[#1E4831] sm:text-3xl">إضافة طالب جديد</h1>
         <p className="mt-1 text-sm text-[#3E5E4D]">
-          يتم إنشاء حساب دخول خفيف فقط؛ يكمل الطالب بياناته الشخصية والأكاديمية لاحقًا.
+          أدخل اسم الطالب حسب الجواز (بالإنجليزية)، وبعد إنشاء الحساب أضف بقية البيانات في ملف
+          الطالب حسب الجواز.
         </p>
       </div>
 
@@ -66,10 +67,10 @@ export default function CreateStudentForm() {
         <form onSubmit={handleSubmit} dir="rtl" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField
             name="name"
-            label="اسم الطالب"
+            label="اسم الطالب (بالإنجليزية)"
             value={form.name}
             onChange={(value) => setForm({ ...form, name: value })}
-            placeholder="الاسم الكامل"
+            placeholder="الاسم الكامل بالإنجليزية (كما في الجواز)"
             required
           />
           <TextField

@@ -91,7 +91,9 @@ RTL confirmation modal.
   document. Supervisors/managers assign or update `roomNumber`, `flatNumber`, `phone` and passport
   fields exclusively through `تعديل بيانات المكتب` / `StudentEditModal` (office edit API).
 - `wamy-client/src/Componenets/(dashboard)/supervisor/CreateStudentForm.tsx` keeps only name, email,
-  password and phone, and still redirects to the role-specific students list after creation.
+  password and phone; its guidance requires the English name **حسب الجواز** and defers the remaining
+  passport-based details to **ملف الطالب**. It still redirects to the role-specific students list
+  after creation.
 - `student_personal_info` no longer stores `flatNo`/`roomNo`. The modular student detail bundle
   (`GET /api/student-details/...`) includes a read-only `user` object `{ name, email, roomNumber,
   flatNumber }` fetched live from `userCollection()`; the student profile form and manager/
@@ -410,11 +412,15 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `shared/StudentDetailsViewer.tsx` — read-only full student file (all four student sections),
   canonical fields inline, التقدير (with «لم يُحدد بعد» when unset) + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.
-- `supervisor/CreateStudentForm.tsx` — required Phone, Room Number + Flat Number inputs; after a
-  successful create it stores the new student's name in `sessionStorage` and redirects to the
-  role-appropriate students list (`/dashboard/supervisor/students` or `/dashboard/manager/students`).
-  Both `supervisor/StudentsView.tsx` and `manager/StudentsView.tsx` read that flag on mount and show
-  an Arabic success banner.
+- `supervisor/CreateStudentForm.tsx` — collects only **name, email, password and phone** (no
+  room/flat). The subtitle now instructs entering the student's name **حسب الجواز (بالإنجليزية)**
+  and completing the remaining details in **ملف الطالب حسب الجواز** after account creation. The
+  name field is labelled **«اسم الطالب (بالإنجليزية)»** with placeholder
+  «الاسم الكامل بالإنجليزية (كما في الجواز)»; RTL alignment and the required `*` are preserved.
+  Submission, validation, API payload and other fields are unchanged. After a successful create it
+  stores the new student's name in `sessionStorage` and redirects to the role-specific students list
+  (`/dashboard/supervisor/students` or `/dashboard/manager/students`). Both list views read that flag
+  on mount and show an Arabic success banner.
 - `manager/UsersView.tsx` + `shared/UsersTable.tsx` — **الدرجة column removed entirely** (and the
   old inline score editor); Delete action column shown via `actorRole`/`onRequestDelete` and gated
   by `canDeleteUser` (manager never sees Delete on manager rows).
@@ -626,6 +632,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Add Student guidance milestone: `npx tsc --noEmit` + `npm run build` pass; passport-based subtitle
+  and English-name label/placeholder only — payload and redirect unchanged.
 - Read-only caption cleanup: `npx tsc --noEmit` + `npm run build` pass; captions removed, values unchanged.
 - التقدير milestone: `node --check` on modified server files + `npx tsc --noEmit` +
   `npm run build` pass; office-only write path, student read-only rendering, custom «أخرى» reload.
