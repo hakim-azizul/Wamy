@@ -396,9 +396,11 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   summary block was removed — `fullNameEn`, email, room and flat render inline as `ReadOnlyField`;
   passport/expiry/iqama and **التقدير (`grade`)** are read-only for students and omitted from their
   PUT payload; التقدير shows «لم يُحدد بعد» when unset and no longer blocks academic saves; progress
-  unit labels.
+  unit labels. Read-only fields now render **only label + value** — the small helper captions
+  («من بيانات الحساب – للقراءة فقط» and «للقراءة فقط – يعدّله المشرف أو المدير») were removed.
 - `shared/FormFields.tsx` — added `GradeField` and `UniversityField` (both with «أخرى» custom
-  inputs) and `ReadOnlyField` (now accepts `emptyLabel`/`hint` for office-owned read-only fields).
+  inputs) and `ReadOnlyField` (accepts `emptyLabel` only; no caption under the value). RTL styling,
+  dashed read-only box and role-based edit restrictions are unchanged.
 - `shared/StudentEditModal.tsx` — **office-only fields only**: Passport Expiry + Iqama Expiry paired
   side-by-side, Room + Flat paired below, then Phone and Passport Number (full-width), and
   **التقدير** as a full-width `GradeField` (dropdown + «أخرى (اكتب التقدير)» custom text); read-only
@@ -624,6 +626,7 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Read-only caption cleanup: `npx tsc --noEmit` + `npm run build` pass; captions removed, values unchanged.
 - التقدير milestone: `node --check` on modified server files + `npx tsc --noEmit` +
   `npm run build` pass; office-only write path, student read-only rendering, custom «أخرى» reload.
 - Footer copyright milestone: `npx tsc --noEmit` + `npm run build` pass; stacked/centered `< md`,

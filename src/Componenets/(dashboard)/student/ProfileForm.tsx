@@ -181,7 +181,6 @@ export default function ProfileForm() {
           value={value}
           ltr={field.ltr}
           emptyLabel={field.emptyLabel}
-          hint={field.name === "grade" ? "للقراءة فقط — يعدّله المشرف أو المدير" : undefined}
         />
       );
     }

@@ -200,13 +200,11 @@ export function ReadOnlyField({
   value,
   ltr = false,
   emptyLabel = "—",
-  hint = "من بيانات الحساب — للقراءة فقط",
 }: {
   label: string;
   value: string | null | undefined;
   ltr?: boolean;
   emptyLabel?: string;
-  hint?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -217,7 +215,6 @@ export function ReadOnlyField({
       >
         {value || emptyLabel}
       </div>
-      <p className="text-[11px] text-[#657F71]">{hint}</p>
     </div>
   );
 }
