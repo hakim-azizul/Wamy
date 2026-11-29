@@ -40,7 +40,8 @@ function UserIcon({ className }: { className?: string }) {
  * and mobile navigation can never disagree. While the session is being checked
  * it renders a neutral placeholder — no Sign In flash for logged-in users.
  *
- * signed out → تسجيل الدخول ; signed in → welcome + لوحة التحكم
+ * signed out → تسجيل الدخول ; signed in → لوحة التحكم (navbar shows no greeting;
+ * the footer CTA still shows the user welcome).
  */
 export default function AuthDashboardAction({
   auth,
@@ -65,16 +66,13 @@ export default function AuthDashboardAction({
 
   if (variant === "menu") {
     return isAuthenticated ? (
-      <div className="space-y-1">
-        <Welcome name={name} className="block text-xs font-semibold text-[#657F71]" />
-        <Link
-          href={DASHBOARD_HREF}
-          onPress={onNavigate}
-          className="nav-link-underline py-1.5 text-base font-semibold text-[#1E4831] transition-colors hover:text-[#DE2F2C]"
-        >
-          لوحة التحكم
-        </Link>
-      </div>
+      <Link
+        href={DASHBOARD_HREF}
+        onPress={onNavigate}
+        className="nav-link-underline py-1.5 text-base font-semibold text-[#1E4831] transition-colors hover:text-[#DE2F2C]"
+      >
+        لوحة التحكم
+      </Link>
     ) : (
       <Link
         href={SIGN_IN_HREF}
@@ -108,19 +106,13 @@ export default function AuthDashboardAction({
   }
 
   return isAuthenticated ? (
-    <div className="flex items-center gap-2 md:gap-3">
-      <Welcome
-        name={name}
-        className="hidden max-w-[10rem] truncate text-xs font-semibold text-[#3E5E4D] md:inline"
-      />
-      <Link
-        href={DASHBOARD_HREF}
-        className="group flex flex-row items-center gap-2 rounded-full border border-[#1E4831]/40 bg-[#F9F5EC]/70 px-5 py-2.5 text-sm font-semibold text-[#1E4831] transition-all duration-300 hover:border-[#1E4831] hover:bg-[#1E4831] hover:text-[#F9F5EC] active:bg-[#132F20]"
-      >
-        <UserIcon className="h-4 w-4 transition-colors duration-300" />
-        لوحة التحكم
-      </Link>
-    </div>
+    <Link
+      href={DASHBOARD_HREF}
+      className="group flex flex-row items-center gap-2 rounded-full border border-[#1E4831]/40 bg-[#F9F5EC]/70 px-5 py-2.5 text-sm font-semibold text-[#1E4831] transition-all duration-300 hover:border-[#1E4831] hover:bg-[#1E4831] hover:text-[#F9F5EC] active:bg-[#132F20]"
+    >
+      <UserIcon className="h-4 w-4 transition-colors duration-300" />
+      لوحة التحكم
+    </Link>
   ) : (
     <Link
       href={SIGN_IN_HREF}

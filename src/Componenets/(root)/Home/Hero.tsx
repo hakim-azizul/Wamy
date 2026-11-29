@@ -2,8 +2,11 @@
 
 import { Button } from "@heroui/react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export default function HeroSection() {
+  const router = useRouter();
+
   return (
     <section className="bg-linear-to-b from-[#EBE2CA] to-[#F4EFE2] py-12 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -27,16 +30,20 @@ export default function HeroSection() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              {/* একমাত্র প্রাইমারি CTA বাটনে ১০% Accent Red */}
-              <Button className="rounded-xl bg-[#DE2F2C] px-8 py-3 text-base font-semibold text-white shadow-md transition-all hover:bg-[#BD221F] active:bg-[#931815]">
-                قدم الآن
+              {/* Primary CTA — Sign In. Secondary CTA — Dashboard (guarded by DashboardShell). */}
+              <Button
+                onPress={() => router.push("/signin")}
+                className="rounded-xl bg-[#DE2F2C] px-8 py-3 text-base font-semibold text-white shadow-md transition-all hover:bg-[#BD221F] active:bg-[#931815]"
+              >
+                تسجيل الدخول
               </Button>
 
               <Button
                 variant="outline"
+                onPress={() => router.push("/dashboard")}
                 className="rounded-xl border-[#B9A988] bg-[#F9F5EC] px-8 py-3 text-base font-semibold text-[#1E4831] shadow-sm transition-all hover:bg-[#DDD1B2]/60"
               >
-                استكشف السكن
+                لوحة التحكم
               </Button>
             </div>
           </div>
