@@ -41,7 +41,7 @@ native MongoDB driver). Keep it updated after every milestone. Do NOT create `wa
 |---|---|---|---|
 | `manager` | only `supervisor` | all users; any student's CV; student `score`; PATCH any student detail; adjust scores; all score history | `supervisor` + `student` (never manager/self) |
 | `supervisor` | only `student` (lightweight) | only students; any student's CV; PATCH any student detail; adjust scores; all score history | `student` only (never supervisor/manager/self) |
-| `student` | nothing | own account + own 4-section bundle (PUT; passport/iqama fields blocked); own score history | nobody (403) |
+| `student` | nothing | own account + own 4-section bundle (PUT; passport/iqama fields **and التقدير/grade** blocked); own score history | nobody (403) |
 
 `status` is `active | suspended` (default `active`); `createdBy` is the creator's **name**.
 `score?`, `roomNumber?`, `flatNumber?` exist ONLY on student docs. `score` is never sent by clients.
@@ -67,14 +67,24 @@ RTL confirmation modal.
 - `DashboardShell` role guard allows the shared `/dashboard/students/...` segment for office roles;
   students are redirected to `/dashboard`.
 - **Strict field ownership:** students edit their own sections via `PUT /api/student-details/:section`;
-  supervisors/managers may **only** edit office-managed passport fields via
-  `PATCH /api/student-details/:userId/details` (strict server whitelist — any student-owned field or
-  non-`personal` section is rejected with 403). See §5 below.
+  supervisors/managers may **only** edit office-managed fields via
+  `PATCH /api/student-details/:userId/details` (strict server whitelist — passport + room/flat/phone
+  in `personal`, **التقدير/grade in `academic`**; any student-owned field or other section is
+  rejected with 403). See §5 below.
 - Office roles can click `تعديل` on the CV page to open a focused RTL `StudentEditModal`: editable
-  fields are Passport Number, Passport Expiry, Iqama Expiry, **Room Number, Flat Number and Phone
-  Number**; read-only context is limited to name/email. No student-owned sections or section selector
-  are present. On success the CV and lists refresh from the canonical `user` document and the modal
-  closes; student-submitted details remain read-only in `StudentDetailsViewer`.
+  fields are Passport Number, Passport Expiry, Iqama Expiry, Room Number, Flat Number, Phone Number
+  and **التقدير**; read-only context is limited to name/email. No student-owned sections or section
+  selector are present. On success the CV and lists refresh and the modal closes; student-submitted
+  details remain read-only in `StudentDetailsViewer`.
+
+### التقدير (office-managed academic field)
+- `المعدل التراكمي (التقدير)` was **renamed to «التقدير»** across metadata, forms, types and views.
+- It is **strictly read-only (`للقراءة فقط`) for students** in `ProfileForm` and student-facing
+  views, with the empty-state placeholder **«لم يُحدد بعد»** when the office has not set it.
+  Students can save the academic section with التقدير unset — it is never part of their PUT payload.
+- Supervisors/managers set it in `StudentEditModal` via a dropdown (`ممتاز`, `جيد جدا`, `جيد`,
+  `أخرى (اكتب التقدير)`) plus a free-text RTL input for the «أخرى» option (e.g. `مستجد` for first-year
+  or special cases). Preset and custom values reload correctly when the modal is reopened.
 
 ### Student room / flat ownership
 - **Add Student does NOT collect room/flat any more.** Both start as `null` on the canonical `user`
@@ -185,10 +195,11 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   for these fields so stale documents are cleaned up. Server silently ignores them on partial PATCH.
 - `academic`: `universityName` **first** (before `faculty`) as a dropdown — `جامعة الأزهر`,
   `جامعة عين شمس`, `جامعة القاهرة`, `جامعة حلوان`, `أخرى` — with a free-text input revealed for
-  `أخرى`; then `faculty`, `department`, `currentLevel`, `currentSemester`, `grade` (ممتاز / جيد جدا /
-  جيد / أخرى + custom box), `progressSystem` (`hours`=ساعة / `term`=الترم) with completed/remaining
-  numbers labelled by unit, dates, advisor, project. `studyType`, `enrollmentStatus` and numeric
-  `gpa` were **removed**.
+  `أخرى`; then `faculty`, `department`, `currentLevel`, `currentSemester`, **`grade` = «التقدير»**
+  (ممتاز / جيد جدا / جيد / أخرى + custom box) — **office-owned and read-only for students**, never
+  required for a student's academic save; `progressSystem` (`hours`=ساعة / `term`=الترم) with
+  completed/remaining numbers labelled by unit, dates, advisor, project. `studyType`,
+  `enrollmentStatus` and numeric `gpa` were **removed**.
 - `skills`: required `languages` (with CEFR levels in brackets), `computerAndProgrammingSkills`
   (includes AI, required — explicitly state if unknown), `softSkills`, `artisticTalents`,
   `sportsTalents` (required, guidance when none), `hobbiesAndInterests` (required); optional courses,
@@ -236,12 +247,12 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `PATCH /:id/score` rejects non-student targets with 400; **`PATCH /:id/promote`** is manager-only
   (`verifyUser` + `isManager`), rejects self-promotion (403), missing users (404) and non-supervisor
   targets (400), then updates `role` to `manager`; **`DELETE /:id`** enforces deletion RBAC and cascades.
-- `routes/studentDetails.js` — **`PUT /:section`** is student-only (passport fields blocked);
+- `routes/studentDetails.js` — **`PUT /:section`** is student-only (passport/iqama **and grade**
+  stripped server-side, so academic saves work with التقدير unset);
   **`PATCH /:userId/details`** is office-only (`verifyUser` + `isManagerOrSupervisor`) with a strict
-  whitelist: section must be `personal` and all supplied keys must be in `OFFICE_EDITABLE_FIELDS`
-  (passport number / passport expiry / iqama expiry **plus canonical roomNumber/flatNumber/phone**),
-  otherwise **403**. Canonical fields are split out and persisted on the `user` document via
-  `updateUserOfficeFields()`; passport fields go to the detail collection. Returns the fresh bundle.
+  whitelist: `personal` accepts passport fields, `academic` accepts **`grade` (التقدير)**, and
+  `roomNumber`/`flatNumber`/`phone` are written to the canonical `user` document via
+  `updateUserOfficeFields()`; any other section/field → **403**. Returns the fresh bundle.
 - `services/users.js` — `updateUserOfficeFields(id, fields)` updates room/flat/phone on the canonical
   student `user` document with `updatedAt`.
 - `services/studentDetails.js` — bundle includes canonical `user` fields **including phone**; adds
@@ -249,12 +260,15 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   and `$unset` of obsolete fields on every personal write.
 - `utils/validation.js` — `validateStudent()` requires `phone` at registration and no longer reads
   or requires `roomNumber`/`flatNumber`.
-- `utils/studentDetailsValidation.js` — exports `OFFICE_USER_FIELDS = roomNumber/flatNumber/phone`
-  and `OFFICE_EDITABLE_FIELDS = passport fields + OFFICE_USER_FIELDS`; `validateOfficeUserFields()`
+- `utils/studentDetailsValidation.js` — exports `OFFICE_USER_FIELDS = roomNumber/flatNumber/phone`,
+  `OFFICE_DETAIL_FIELDS = PASSPORT_FIELDS + grade`, and
+  `OFFICE_EDITABLE_FIELDS = OFFICE_DETAIL_FIELDS + OFFICE_USER_FIELDS`; `validateOfficeUserFields()`
   requires non-empty trimmed strings; `validatePartialSection()` rejects student-owned fields for
-  office actors and passport fields for students. `normalizePassport()` trims only (no lowercasing).
-- `utils/studentDetailsValidation.js` — four sections; `PASSPORT_FIELDS` blocked for `student`,
-  `fullNameEn`/`phone` canonical, `grade`/`progressSystem` enums, required skill tags;
+  office actors and **office detail fields (passport/grade) for students**. `normalizePassport()`
+  trims only (no lowercasing).
+- `utils/studentDetailsValidation.js` — four sections; `OFFICE_DETAIL_FIELDS` blocked for `student`,
+  `fullNameEn`/`phone` canonical, `grade` optional office-only text, `progressSystem` enum, required
+  skill tags;
   `OBSOLETE_DETAIL_FIELDS` (religion, maritalStatus, detailedAddress, personalEmail) silently
   ignored on partial PATCH; canonical user fields rejected on detail writes.
 - `utils/validation.js`.
@@ -313,13 +327,14 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `scoreScalePosition()`, `nextPositiveStation()`.
 - `src/lib/types/studentDetails.ts` — four sections only; removed `additional`, `studyType`,
   `enrollmentStatus`, `gpa`, `religion`, `maritalStatus`, `detailedAddress`, `personalEmail`,
-  personal `phone`; added `universityName`, `grade`, `progressSystem`;
-  `StudentAccountFields` now includes canonical `phone`, and `StudentFullDetailsBundle.user` has
-  `totalSections: 4`.
+  personal `phone`; added `universityName`, `grade`, `progressSystem`; `grade` (التقدير) is now
+  `string | null | undefined` and office-managed. `StudentAccountFields` now includes canonical
+  `phone`, and `StudentFullDetailsBundle.user` has `totalSections: 4`.
 - `src/lib/studentDetailsMeta.ts` — four sections with paired `readOnly`/`source` user fields
-  (room+flat, email+phone), `officeOnly` passport fields, `grade` field + `GRADE_OPTIONS`,
-  `university` field + `UNIVERSITY_OPTIONS` (أخرى custom input), `PROGRESS_SYSTEM_OPTIONS`,
-  required skills with CEFR/AI guidance and Arabic placeholders everywhere.
+  (room+flat, email+phone), `officeOnly` passport fields, **`grade` labelled «التقدير»** with
+  `readOnly`/`officeOnly`, `GRADE_OPTIONS` and `emptyLabel: "لم يُحدد بعد"`, plus `university` field
+  + `UNIVERSITY_OPTIONS` (أخرى custom input), `PROGRESS_SYSTEM_OPTIONS`, required skills with
+  CEFR/AI guidance and Arabic placeholders everywhere.
 - `src/lib/useAuthStatus.ts` — lightweight public-site auth state. Always calls `GET /api/auth/me`
   (through `apiFetch`, which refreshes the JWT from the Better Auth session cookie) instead of
   short-circuiting on a missing cached token, so a logged-in user is never seen as signed out.
@@ -379,16 +394,19 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   colors, flex wrapping and RTL alignment are unchanged.
 - `student/ProfileForm.tsx` — four steps with `?section=<key>` deep links; the separate account
   summary block was removed — `fullNameEn`, email, room and flat render inline as `ReadOnlyField`;
-  passport/expiry/iqama are read-only for students and omitted from their PUT payload; grade
-  selector with «أخرى» custom box; progress unit labels.
+  passport/expiry/iqama and **التقدير (`grade`)** are read-only for students and omitted from their
+  PUT payload; التقدير shows «لم يُحدد بعد» when unset and no longer blocks academic saves; progress
+  unit labels.
 - `shared/FormFields.tsx` — added `GradeField` and `UniversityField` (both with «أخرى» custom
-  inputs) and `ReadOnlyField`.
+  inputs) and `ReadOnlyField` (now accepts `emptyLabel`/`hint` for office-owned read-only fields).
 - `shared/StudentEditModal.tsx` — **office-only fields only**: Passport Expiry + Iqama Expiry paired
-  side-by-side, Room + Flat paired below, then Phone and Passport Number (full-width); read-only
+  side-by-side, Room + Flat paired below, then Phone and Passport Number (full-width), and
+  **التقدير** as a full-width `GradeField` (dropdown + «أخرى (اكتب التقدير)» custom text); read-only
   context is name/email only. No section selector or student-owned fields. PATCHes
-  `{ section: "personal", fields: { passport, ..., roomNumber, flatNumber, phone } }`.
+  `{ section: "personal", fields: { passport, ..., roomNumber, flatNumber, phone } }` plus
+  `{ section: "academic", fields: { grade } }`.
 - `shared/StudentDetailsViewer.tsx` — read-only full student file (all four student sections),
-  canonical fields inline, grade + progress units.
+  canonical fields inline, التقدير (with «لم يُحدد بعد» when unset) + progress units.
 - `shared/StudentDirectory.tsx` — lists room/flat columns from the canonical user records.
 - `supervisor/CreateStudentForm.tsx` — required Phone, Room Number + Flat Number inputs; after a
   successful create it stores the new student's name in `sessionStorage` and redirects to the
@@ -409,8 +427,9 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `manager/StudentsView.tsx` and `supervisor/StudentsView.tsx`.
 - `shared/StudentCvPage.tsx` — client CV page fetching `GET /api/student-details/:id`; header with
   name/email, `تعديل` button (office roles only), details viewer only — no tabs or embedded points UI.
-- `shared/StudentEditModal.tsx` — office-only RTL modal (passport/iqama + room/flat/phone + identity context),
-  PATCH submit with busy/error states, closes and refreshes CV on success.
+- `shared/StudentEditModal.tsx` — office-only RTL modal (passport/iqama + room/flat/phone +
+  التقدير dropdown/custom + identity context), PATCH submit with busy/error states, closes and
+  refreshes CV on success.
 - `src/app/(dashboard)/dashboard/students/[userId]/page.tsx` — **created**: dedicated CV route.
 - Score components (`shared/`): `ScoreHistory.tsx` (bank-style color-coded rows),
   **`ScoreMilestoneCard.tsx`** (unified score + status + single next-stop card + diverging rail;
@@ -484,7 +503,7 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 | GET | `/api/student-details/me` | student | own 4-section bundle + completionSummary + canonical `user` fields |
 | GET | `/api/student-details/:userId` | manager/supervisor (student: self only) | any student's bundle + read-only `user` fields |
 | PUT | `/api/student-details/:section` | student | upsert own section |
-| PATCH | `/api/student-details/:userId/details` | manager / supervisor | partial edit `{ section, fields }`; `null` clears, omitted keys preserved; canonical user fields rejected; returns bundle + section |
+| PATCH | `/api/student-details/:userId/details` | manager / supervisor | partial edit `{ section, fields }`; `personal`: passport fields, `academic`: `grade` (التقدير), plus canonical room/flat/phone; `null` clears, omitted keys preserved; other fields/sections → 403; returns bundle + section |
 | POST | `/api/scores` | manager / supervisor | `{ studentUserId, delta, reason, violationSeverity? }`; atomic score update + transaction |
 | GET | `/api/scores` | all roles | newest-first transactions; office: all (filter by student id/email), student: own only |
 
@@ -605,6 +624,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- التقدير milestone: `node --check` on modified server files + `npx tsc --noEmit` +
+  `npm run build` pass; office-only write path, student read-only rendering, custom «أخرى» reload.
 - Footer copyright milestone: `npx tsc --noEmit` + `npm run build` pass; stacked/centered `< md`,
   single-row `justify-between` at `md+`.
 - Footer two-column milestone: `npx tsc --noEmit` + `npm run build` pass; full-width brand,

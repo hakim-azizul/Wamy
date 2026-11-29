@@ -6,7 +6,7 @@ import {
   apiFetch,
   type StudentDetailsBundleResponse,
 } from "@/lib/api/api-client";
-import { FormMessage, ReadOnlyField, TextField } from "./FormFields";
+import { FormMessage, GradeField, ReadOnlyField, TextField } from "./FormFields";
 
 type OfficeValues = {
   passport: string;
@@ -15,15 +15,16 @@ type OfficeValues = {
   roomNumber: string;
   flatNumber: string;
   phone: string;
+  grade: string;
 };
 
 const dateInputValue = (value: unknown): string =>
   value ? String(value).slice(0, 10) : "";
 
 /**
- * Office-only edit modal. Supervisors/managers may change ONLY the fields that
- * are read-only for students (passport / iqama). Student-owned details stay in
- * the read-only StudentDetailsViewer and are edited by the student themselves.
+ * Office-only edit modal. Supervisors/managers may change ONLY office-owned
+ * fields: passport / iqama / room / flat / phone / التقدير (grade). Student-owned
+ * details stay in the read-only StudentDetailsViewer and are edited by students.
  */
 export default function StudentEditModal({
   userId,
@@ -47,6 +48,7 @@ export default function StudentEditModal({
     roomNumber: bundle.user?.roomNumber ?? "",
     flatNumber: bundle.user?.flatNumber ?? "",
     phone: bundle.user?.phone ?? "",
+    grade: bundle.academic?.grade ?? "",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -64,24 +66,36 @@ export default function StudentEditModal({
     setError("");
     setBusy(true);
     try {
-      const updated = await apiFetch<StudentDetailsBundleResponse>(
-        `/api/student-details/${userId}/details`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({
-            section: "personal",
-            fields: {
-              passport: values.passport.trim(),
-              passportExpiryDate: values.passportExpiryDate,
-              iqamaExpiryDate: values.iqamaExpiryDate,
-              roomNumber: values.roomNumber.trim(),
-              flatNumber: values.flatNumber.trim(),
-              phone: values.phone.trim(),
-            },
-          }),
-        },
-      );
-      onUpdated(updated);
+      const [personalUpdate, academicUpdate] = await Promise.all([
+        apiFetch<StudentDetailsBundleResponse>(
+          `/api/student-details/${userId}/details`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              section: "personal",
+              fields: {
+                passport: values.passport.trim(),
+                passportExpiryDate: values.passportExpiryDate,
+                iqamaExpiryDate: values.iqamaExpiryDate,
+                roomNumber: values.roomNumber.trim(),
+                flatNumber: values.flatNumber.trim(),
+                phone: values.phone.trim(),
+              },
+            }),
+          },
+        ),
+        apiFetch<StudentDetailsBundleResponse>(
+          `/api/student-details/${userId}/details`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              section: "academic",
+              fields: { grade: values.grade.trim() },
+            }),
+          },
+        ),
+      ]);
+      onUpdated(academicUpdate ?? personalUpdate);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر حفظ التعديلات.");
@@ -192,6 +206,17 @@ export default function StudentEditModal({
                   onChange={(value) => setValues((current) => ({ ...current, passport: value }))}
                   placeholder="مثال: A05879464 — تُحفظ الحروف كما كُتبت"
                 />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="block text-sm font-semibold text-[#1E4831]">التقدير</label>
+                <GradeField
+                  value={values.grade}
+                  onChange={(value) => setValues((current) => ({ ...current, grade: value }))}
+                />
+                <p className="text-[11px] text-[#657F71]">
+                  اختر تقديرًا جاهزًا أو «أخرى (اكتب التقدير)» لحالات السنة الأولى والتقديرات الخاصة.
+                  يظهر للطالب للقراءة فقط.
+                </p>
               </div>
             </div>
 

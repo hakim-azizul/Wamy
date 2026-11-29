@@ -146,7 +146,7 @@ export function GradeField({
           required={required}
           value={isOther ? value : ""}
           onChange={(event) => onChange(event.target.value || "أخرى")}
-          placeholder="اكتب التقدير مثل: جيد جدا مع مرتبة الشرف"
+          placeholder="مثال: مستجد (السنة الأولى) أو تقدير خاص"
           className={INPUT_CLASS}
         />
       )}
@@ -199,10 +199,14 @@ export function ReadOnlyField({
   label,
   value,
   ltr = false,
+  emptyLabel = "—",
+  hint = "من بيانات الحساب — للقراءة فقط",
 }: {
   label: string;
   value: string | null | undefined;
   ltr?: boolean;
+  emptyLabel?: string;
+  hint?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -211,9 +215,9 @@ export function ReadOnlyField({
         dir={ltr ? "ltr" : undefined}
         className="w-full cursor-default rounded-xl border border-dashed border-[#B9A988] bg-[#F4EFE2] px-4 py-2.5 text-sm font-bold text-[#3E5E4D]"
       >
-        {value || "—"}
+        {value || emptyLabel}
       </div>
-      <p className="text-[11px] text-[#657F71]">من بيانات الحساب — للقراءة فقط</p>
+      <p className="text-[11px] text-[#657F71]">{hint}</p>
     </div>
   );
 }

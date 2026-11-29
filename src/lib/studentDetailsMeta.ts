@@ -28,10 +28,12 @@ export interface FieldMeta {
   required?: boolean;
   ltr?: boolean;
   placeholder?: string;
-  /** Read-only value sourced from the canonical user record. */
+  /** Displayed instead of «—» when a read-only value has not been set yet. */
+  emptyLabel?: string;
+  /** Read-only value sourced from the canonical user record or office-managed data. */
   readOnly?: boolean;
   source?: UserSourceKey;
-  /** Only office roles may edit (passport / iqama). */
+  /** Only office roles may edit (passport / iqama / التقدير). */
   officeOnly?: boolean;
 }
 
@@ -112,7 +114,7 @@ export const STUDENT_DETAIL_SECTIONS: SectionMeta[] = [
       { name: "department", label: "القسم / التخصص", required: true, placeholder: "مثال: أمراض القلب" },
       { name: "currentLevel", label: "المستوى الحالي", type: "select", options: levelOptions, required: true },
       { name: "currentSemester", label: "الفصل الدراسي الحالي", required: true, placeholder: "مثال: خريف 2026" },
-      { name: "grade", label: "المعدل التراكمي (التقدير)", type: "grade", options: GRADE_OPTIONS, required: true, placeholder: "اختر التقدير" },
+      { name: "grade", label: "التقدير", type: "grade", options: GRADE_OPTIONS, readOnly: true, officeOnly: true, emptyLabel: "لم يُحدد بعد", placeholder: "اختر التقدير" },
       { name: "progressSystem", label: "نظام حساب التقدم", type: "select", options: PROGRESS_SYSTEM_OPTIONS, required: true },
       { name: "completedCredits", label: "المكتمل (ساعات / ترم)", type: "number", required: true, placeholder: "مثال: 60" },
       { name: "remainingCredits", label: "المتبقي للتخرج (ساعات / ترم)", type: "number", required: true, placeholder: "مثال: 40" },
@@ -155,7 +157,7 @@ export const STUDENT_DETAIL_SECTIONS: SectionMeta[] = [
 ];
 
 export function formatFieldValue(field: FieldMeta, value: unknown): string {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return field.emptyLabel ?? "—";
   if (field.type === "select" || field.type === "grade" || field.type === "university") {
     return field.options?.find((option) => option.value === value)?.label ?? String(value);
   }

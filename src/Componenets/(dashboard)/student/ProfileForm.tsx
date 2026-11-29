@@ -180,6 +180,8 @@ export default function ProfileForm() {
           label={field.label}
           value={value}
           ltr={field.ltr}
+          emptyLabel={field.emptyLabel}
+          hint={field.name === "grade" ? "للقراءة فقط — يعدّله المشرف أو المدير" : undefined}
         />
       );
     }
@@ -220,10 +222,6 @@ export default function ProfileForm() {
     setError("");
     setSuccess("");
 
-    if (sectionValuesState.grade === "أخرى") {
-      setError("اكتب التقدير في الخانة المخصصة لـ«أخرى».");
-      return;
-    }
     if (sectionValuesState.universityName === "أخرى") {
       setError("اكتب اسم الجامعة في الخانة المخصصة لـ«أخرى».");
       return;

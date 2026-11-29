@@ -45,7 +45,7 @@ export interface StudentAcademicInfo extends BaseStudentDetailCollection {
   department: string;
   currentLevel: AcademicLevelOption;
   currentSemester: string;
-  grade: string; // ممتاز / جيد جدا / جيد / نص حر عند «أخرى»
+  grade?: string | null; // التقدير — office-managed; ممتاز / جيد جدا / جيد / custom text via «أخرى»
   progressSystem: ProgressSystemOption; // ساعة أو الترم
   completedCredits: number; // عدد الساعات أو الترم المكتملة
   remainingCredits: number; // المتبقي للتخرج
