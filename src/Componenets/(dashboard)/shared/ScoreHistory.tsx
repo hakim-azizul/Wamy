@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import {
   severityBadgeClass,
@@ -8,6 +7,23 @@ import {
   transactionTone,
 } from "@/lib/scoreSystem";
 import type { ScoreTransaction, ViolationSeverity } from "@/lib/types/scores";
+
+/** Solid triangle marker: green pointing up for increases, red pointing down for decreases. */
+function DirectionTriangle({ increase }: { increase: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      focusable="false"
+      className="h-3 w-3 shrink-0"
+    >
+      <polygon
+        points={increase ? "6,1.5 11,10.5 1,10.5" : "6,10.5 1,1.5 11,1.5"}
+        fill={increase ? "#1E4831" : "#DE2F2C"}
+      />
+    </svg>
+  );
+}
 
 export default function ScoreHistory({
   transactions,
@@ -45,13 +61,7 @@ export default function ScoreHistory({
               >
                 {/* One horizontal group: direction, reason, actor (manager), severity, date. */}
                 <div className="flex min-w-0 flex-nowrap items-center gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current/20 bg-white/70">
-                    {increase ? (
-                      <ArrowUpRight className="h-3 w-3" />
-                    ) : (
-                      <ArrowDownLeft className="h-3 w-3" />
-                    )}
-                  </span>
+                  <DirectionTriangle increase={increase} />
 
                   <span className="max-w-36 truncate font-bold sm:max-w-xs lg:max-w-md">
                     {item.reason}

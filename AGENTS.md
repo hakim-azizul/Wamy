@@ -173,16 +173,19 @@ RTL confirmation modal.
   قائد 150–200 (175) / نجم السكن 200+ (200).
 - Color coding: increases=soft green; decreases `بسيطة`=amber/yellow, `متوسطة`=warm orange,
   `جسيمة`=soft red; severity badge shown on decreases only. `سجل النقاط` keeps newest-to-oldest order.
+  **Direction markers are solid triangles** — a green upward-pointing triangle (`▲`) for positive
+  deltas and a red downward-pointing triangle (`▼`) for negative deltas — rendered as crisp inline
+  SVG with no circular badge/container or diagonal arrow icons.
 - `ScoreHistory` takes `showActor` (default `false`); the modifier name renders inline
   **only for managers** (`/dashboard/points/[studentId]`).
   Supervisors and students never render the attribution block/label.
 - **Compact bank-style rows:** each transaction is a **single horizontal line** (`flex
   items-center justify-between`, `flex-nowrap`, `whitespace-nowrap`, `truncate` on the reason) with
-  minimal `py-1.5` height and tight gaps: direction icon + truncated reason + manager-only modifier
+  minimal `py-1.5` height and tight gaps: solid direction triangle + truncated reason + manager-only modifier
   + inline severity badge (`بسيطة`/`متوسطة`/`جسيمة`) + inline `DD/MM/YYYY` date, and on the right
   the delta (`+5`/`-10`) grouped with the `100 → 105` balance transition. Less-essential inline
   metadata (modifier, date) hides on narrower screens instead of wrapping into tall stacked blocks.
-  All compact metadata (direction icon, manager-only modifier, severity badge, date, delta/balance)
+  All compact metadata (direction triangle, manager-only modifier, severity badge, date, delta/balance)
   uses `shrink-0`; the reason alone truncates, so negative (`خصم`) logs with a severity badge still
   fit on one line. Newest-to-oldest order and severity color coding are unchanged.
 
@@ -650,6 +653,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Points triangle milestone: `npx tsc --noEmit` + `npm run build` pass; ScoreHistory uses solid green
+  up / red down SVG triangles, row layout unchanged.
 - Sonner milestone: `npx tsc --noEmit` + `npm run build` pass (also with `--noUnusedLocals
   --noUnusedParameters`); root Toaster wired, all action outcomes toasted, legacy inline feedback
   removed, redirects untouched.
