@@ -362,7 +362,12 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `تواصل معنا`. Removed the login-notice badge under the brand description and the bottom action
   cluster (welcome text, `لوحة التحكم` CTA, `الأعلى` scroll-to-top button), plus the now-unused
   `ShieldCheck`/`ArrowUpLeft` icons, `useAuthStatus`, `AuthDashboardAction` and `scrollToTop`
-  handler. The copyright bar, grid columns and RTL alignment are unchanged.
+  handler. **Compact mobile layout:** below `md` the outer padding, grid gaps, section/item
+  spacing, logo and contact icon sizes are reduced, and `روابط سريعة` is a compact wrapping
+  horizontal row (`flex flex-wrap gap-x-4 gap-y-1.5`); `md+` restores the balanced 12-column grid
+  and the stacked quick-link list. Both bottom copyright lines are centered via
+  `flex flex-col items-center justify-center text-center` on mobile **and** desktop (the old
+  `sm:flex-row`/`justify-between` split was removed). RTL alignment and content are unchanged.
 - **Hero CTA buttons:** `(root)/Home/Hero.tsx` now has **«تسجيل الدخول»** (primary red) → `/signin`
   and **«لوحة التحكم»** (outline) → `/dashboard`; both use `useRouter().push` in this client
   component. The old «قدم الآن» / «استكشف السكن» placeholder CTAs were removed. `/dashboard` is
@@ -597,6 +602,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Footer responsive milestone: `npx tsc --noEmit` + `npm run build` pass; compact `< md` spacing,
+  centered copyright bar, desktop grid unchanged.
 - Footer cleanup milestone: `npx tsc --noEmit` + `npm run build` pass; no unused imports/locals.
 - Hero CTA milestone: `npx tsc --noEmit` + `npm run build` pass; Sign In → `/signin` and Dashboard
   → `/dashboard` (guarded), no route/folder changes.

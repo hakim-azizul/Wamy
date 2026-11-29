@@ -15,39 +15,39 @@ export default function Footer() {
       dir="rtl"
       className="bg-linear-to-b from-[#EBE2CA] to-[#E2D6B8] text-[#1E4831] border-t border-[#D5C9AE]"
     >
-      <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-6 md:pt-12 md:pb-8 lg:px-8 lg:pt-16 lg:pb-10">
         {/* উপরের মূল গ্রিড */}
-        <div className="grid grid-cols-1 gap-10 pb-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 pb-8 md:gap-8 md:pb-10 lg:grid-cols-12 lg:gap-10 lg:pb-12">
           {/* ডান পাশ: লোগো ও সংক্ষিপ্ত পরিচিতি (৫ কলাম) */}
-          <div className="lg:col-span-5 space-y-4">
-            <Link href="/" className="inline-flex items-center gap-3">
+          <div className="space-y-2.5 lg:col-span-5 md:space-y-4">
+            <Link href="/" className="inline-flex items-center gap-2 md:gap-3">
               <Image
                 src="/Logo.png"
                 alt="WAMY Logo"
                 width={150}
                 height={46}
-                className="h-10 w-auto object-contain"
+                className="h-8 w-auto object-contain md:h-10"
               />
               <span
                 style={{ fontFamily: "var(--font-cairo), sans-serif" }}
-                className="border-r border-[#B9A988] pr-3 text-base font-bold text-[#1E4831] sm:text-lg"
+                className="border-r border-[#B9A988] pr-3 text-sm font-bold text-[#1E4831] md:text-base lg:text-lg"
               >
                 السكن الجامعي
               </span>
             </Link>
 
-            <p className="max-w-md text-sm leading-relaxed text-[#3E5E4D]">
+            <p className="max-w-md text-xs leading-relaxed text-[#3E5E4D] md:text-sm">
               بيئة سكنية وتعليمية آمنة للطلاب الدوليين في مصر، تجمع بين
               الاستقرار الأكاديمي، والرعاية اليومية، والروح الأخوية الممتدة.
             </p>
           </div>
 
           {/* মাঝের অংশ: روابط سريعة (৩ কলাম) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-base font-extrabold text-[#1E4831]">
+          <div className="space-y-2 lg:col-span-3 md:space-y-4">
+            <h3 className="text-sm font-extrabold text-[#1E4831] md:text-base">
               روابط سريعة
             </h3>
-            <ul className="space-y-2.5 text-sm font-medium text-[#3E5E4D]">
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[#3E5E4D] md:block md:space-y-2.5 md:text-sm">
               {quickLinks.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -62,22 +62,22 @@ export default function Footer() {
           </div>
 
           {/* বাম পাশ: تواصل معنا (৪ কলাম) */}
-          <div className="lg:col-span-4 space-y-4">
-            <h3 className="text-base font-extrabold text-[#1E4831]">
+          <div className="space-y-2 lg:col-span-4 md:space-y-4">
+            <h3 className="text-sm font-extrabold text-[#1E4831] md:text-base">
               تواصل معنا
             </h3>
 
-            <ul className="space-y-3 text-sm text-[#3E5E4D]">
-              <li className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D5C9AE] bg-[#FAF7F2] text-[#1E4831]">
-                  <MapPin className="h-4 w-4" />
+            <ul className="space-y-2 text-xs text-[#3E5E4D] md:space-y-3 md:text-sm">
+              <li className="flex items-start gap-2 md:gap-3">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#D5C9AE] bg-[#FAF7F2] text-[#1E4831] md:h-8 md:w-8 md:rounded-xl">
+                  <MapPin className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </span>
                 <span>مدينة نصر، القاهرة، جمهورية مصر العربية</span>
               </li>
 
-              <li className="flex items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D5C9AE] bg-[#FAF7F2] text-[#1E4831]">
-                  <Mail className="h-4 w-4" />
+              <li className="flex items-center gap-2 md:gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#D5C9AE] bg-[#FAF7F2] text-[#1E4831] md:h-8 md:w-8 md:rounded-xl">
+                  <Mail className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </span>
                 <a
                   href="mailto:housing@wamy-egypt.org"
@@ -87,9 +87,9 @@ export default function Footer() {
                 </a>
               </li>
 
-              <li className="flex items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D5C9AE] bg-[#FAF7F2] text-[#1E4831]">
-                  <Phone className="h-4 w-4" />
+              <li className="flex items-center gap-2 md:gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#D5C9AE] bg-[#FAF7F2] text-[#1E4831] md:h-8 md:w-8 md:rounded-xl">
+                  <Phone className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 </span>
                 <span dir="ltr" className="text-right">
                   +20 2 0000 0000
@@ -100,7 +100,7 @@ export default function Footer() {
         </div>
 
         {/* নিচের কপিরাইট বার */}
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-[#C9BC9E] pt-6 text-xs text-[#3E5E4D] sm:flex-row">
+        <div className="flex flex-col items-center justify-center gap-1.5 border-t border-[#C9BC9E] pt-5 text-center text-[11px] text-[#3E5E4D] md:gap-2 md:pt-6 md:text-xs">
           <p>
             © {new Date().getFullYear()} الندوة العالمية للشباب الإسلامي — السكن
             الجامعي. جميع الحقوق محفوظة.
