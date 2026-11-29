@@ -3,15 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Mail, Phone, ShieldCheck, ArrowUpLeft } from "lucide-react";
+import { useAuthStatus } from "@/lib/useAuthStatus";
 import AuthDashboardAction from "./AuthDashboardAction";
 
 export default function Footer() {
+  const auth = useAuthStatus();
+
   const quickLinks = [
     { label: "من نحن", href: "#about" },
     { label: "حياة الطالب", href: "#student-life" },
-    { label: "معرض الصور", href: "#gallery" },
-    { label: "التقديم", href: "#apply" },
-    { label: "الأسئلة الشائعة", href: "#faq" },
   ];
 
   const scrollToTop = () => {
@@ -53,8 +53,8 @@ export default function Footer() {
             <div className="inline-flex items-center gap-2.5 rounded-2xl border border-[#D5C9AE] bg-[#FAF7F2] px-4 py-2.5 text-xs font-medium text-[#3E5E4D] shadow-2xs">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#1E4831]" />
               <span>
-                دخول الطلاب والمشرفين يتم عبر رقم الجواز وكلمة المرور المعتمدة
-                من الإدارة.
+                دخول الطلاب والمشرفين يتم عبر البريد الإلكتروني وكلمة المرور
+                المعتمدة من الإدارة.
               </span>
             </div>
           </div>
@@ -116,7 +116,7 @@ export default function Footer() {
 
             {/* একক অ্যাকসেন্ট CTA বাটন */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
-              <AuthDashboardAction variant="cta" />
+              <AuthDashboardAction auth={auth} variant="cta" />
 
               <button
                 type="button"

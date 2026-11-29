@@ -320,8 +320,10 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   (room+flat, email+phone), `officeOnly` passport fields, `grade` field + `GRADE_OPTIONS`,
   `university` field + `UNIVERSITY_OPTIONS` (أخرى custom input), `PROGRESS_SYSTEM_OPTIONS`,
   required skills with CEFR/AI guidance and Arabic placeholders everywhere.
-- `src/lib/useAuthStatus.ts` — **created**: lightweight navbar/footer auth state via the stored
-  token and `GET /api/auth/me` (exposes `checking`, `isAuthenticated`, `role`).
+- `src/lib/useAuthStatus.ts` — lightweight public-site auth state. Always calls `GET /api/auth/me`
+  (through `apiFetch`, which refreshes the JWT from the Better Auth session cookie) instead of
+  short-circuiting on a missing cached token, so a logged-in user is never seen as signed out.
+  Exports `AuthStatus = { checking, isAuthenticated, role, name }` and `useAuthStatus()`.
 - `src/lib/deletePermissions.ts` — **created**: `canDeleteUser(actorRole, target)` mirrors server
   deletion RBAC so buttons appear only for authorized rows.
 - `shared/ConfirmDeleteModal.tsx` — **created**: RTL confirmation dialog (name/email/role,
@@ -352,6 +354,11 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   `border-t` above the director note in About. Vertical `py-*` spacing is preserved so sections flow
   cleanly; decorative card borders inside sections remain. Navbar `border-b`/mobile-menu `border-t`
   and Footer `border-t` (outer + copyright bar) are intentionally unchanged.
+- **Public navlinks (cleaned):** desktop navbar, mobile menu and footer quick links now contain
+  only real home-page anchors — `#about` (من نحن, in `WelcomeMessage`) and `#student-life`
+  (حياة الطالب, in `Facilities`). Dead placeholder links `#gallery`, `#apply` and `#faq` were
+  removed. The logo still links to `/`; the only auth links are `/signin` and `/dashboard`.
+  Footer's obsolete "passport number" login note now correctly says البريد الإلكتروني وكلمة المرور.
 - `student/ProfileForm.tsx` — four steps with `?section=<key>` deep links; the separate account
   summary block was removed — `fullNameEn`, email, room and flat render inline as `ReadOnlyField`;
   passport/expiry/iqama are read-only for students and omitted from their PUT payload; grade
@@ -416,13 +423,17 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
 - `student/StudentOverview.tsx` — score card links to `/dashboard/student/scores`.
 - `shared/DashboardShell.tsx` — role guard updated to permit `/dashboard/students/...` for manager
   and supervisor only.
-- **Conditional auth action:** `(root)/shared/AuthDashboardAction.tsx` — **created**: encapsulates
-  `useAuthStatus()` and renders "دخول الأعضاء" → `/signin` when logged out, "لوحة التحكم" →
-  `/dashboard` when logged in. Variants: `pill` (desktop navbar, hidden below `md`), `menu`
-  (inside the small-screen nav menu list, closes the menu on navigation), `cta` (footer).
-- `(root)/shared/Navbar.tsx` — desktop pill and mobile-menu item both use `AuthDashboardAction`;
-  no duplicated conditional auth logic or standalone small-screen CTA. `Footer.tsx` uses the
-  `cta` variant. RTL styling and routes unchanged.
+- **Conditional auth action:** `(root)/shared/AuthDashboardAction.tsx` — presentational only; it
+  receives a single shared `AuthStatus` via the required `auth` prop (it no longer calls
+  `useAuthStatus()` itself). While `checking` is true it renders a neutral placeholder so a
+  logged-in user never flashes the sign-in action. Signed out → "تسجيل الدخول" → `/signin`;
+  signed in → **"مرحبًا، <user name>"** plus a "لوحة التحكم" → `/dashboard` link. Variants:
+  `pill` (desktop navbar), `menu` (mobile menu — welcome above the link, closes the menu on
+  navigation), `cta` (footer). RTL styling is preserved.
+- `(root)/shared/Navbar.tsx` — calls `useAuthStatus()` **once** and passes that same `auth` object
+  to both the desktop pill and the mobile-menu item, so the two can never show mismatched state.
+  `Footer.tsx` does the same for its `cta` variant. No duplicated auth logic and no separate
+  desktop/mobile sign-in routes.
 - `src/app/(dashboard)/dashboard/student/profile/page.tsx` — wraps `ProfileForm` in `Suspense`
   (required for `useSearchParams()`).
 - Dashboard routes/views otherwise unchanged.
@@ -538,7 +549,7 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
    correcting `PORT`, allowing both loopback origins plus configurable extra origins, sending the
    Private-Network preflight header, adding `npm start`, and a clearer UI network-error message.
 
-### Dead-code audit & naming pass (latest milestone)
+### Dead-code audit & naming pass
 - **Unused imports/locals removed (client):** redundant `React` default imports in `Navbar`, `Footer`,
   `Hero`, `Facilities`, `WelcomeMessage`; unused outer `user` destructure in `DashboardSidebar` (the
   value still reaches `SidebarContent` via props); dead `error` state + alert block in
@@ -560,6 +571,17 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   | `shared/StudentPointsDetailView.tsx` | `shared/StudentScoreDetailView.tsx` |
   All importers updated: `(root)/page.tsx`, `WamyLoader`, `not-found.tsx`,
   `points/[studentId]/page.tsx`.
+
+### Unified desktop/mobile session navigation (latest milestone)
+- `useAuthStatus()` no longer treats a missing cached token as "signed out"; it always resolves
+  the session through `/api/auth/me` (JWT refresh included) and exposes `checking` + `name`.
+- `AppNavbar` calls the hook once and passes the same `AuthStatus` to the desktop pill and mobile
+  menu; `Footer` passes its own instance to the footer CTA. `AuthDashboardAction` is now purely
+  presentational and shows a neutral placeholder while checking — no Sign-In flash or sign-up
+  detour for logged-in users, on either screen size.
+- Authenticated nav shows `مرحبًا، <name>` and a `لوحة التحكم` link; unauthenticated nav shows
+  `تسجيل الدخول`. Dead nav anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and
+  RTL styling are unchanged.
 
 ## 6. Verification performed
 - `node --check` all server files; `npx tsc --noEmit`; `npm run build` — all pass.

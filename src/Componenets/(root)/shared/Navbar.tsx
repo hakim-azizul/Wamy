@@ -3,18 +3,19 @@
 import { useState } from "react";
 import { Link } from "@heroui/react";
 import Image from "next/image";
+import { useAuthStatus } from "@/lib/useAuthStatus";
 import AuthDashboardAction from "./AuthDashboardAction";
 
 export default function AppNavbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeLink, setActiveLink] = useState("#about");
+  // One shared auth state for the desktop pill and the mobile menu item.
+  const auth = useAuthStatus();
 
+  // Only anchors that actually exist on the home page.
   const navItems = [
     { label: "من نحن", href: "#about" },
     { label: "حياة الطالب", href: "#student-life" },
-    { label: "معرض الصور", href: "#gallery" },
-    { label: "التقديم", href: "#apply" },
-    { label: "الأسئلة الشائعة", href: "#faq" },
   ];
 
   return (
@@ -100,7 +101,7 @@ export default function AppNavbar() {
 
         {/* Desktop auth / dashboard action (hidden on small screens — shown in the menu). */}
         <div className="hidden md:block">
-          <AuthDashboardAction variant="pill" />
+          <AuthDashboardAction auth={auth} variant="pill" />
         </div>
       </nav>
 
@@ -129,6 +130,7 @@ export default function AppNavbar() {
             })}
             <li>
               <AuthDashboardAction
+                auth={auth}
                 variant="menu"
                 onNavigate={() => setIsMenuOpen(false)}
               />
