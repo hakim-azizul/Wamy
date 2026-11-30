@@ -383,11 +383,16 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   Retry / Login actions instead of silently redirecting. Logout shows `toast.success` before the
   existing `/signin` redirect; no navigation/redirect flow was changed.
 - `(root)/shared/Navbar.tsx` + `Footer.tsx` — logo src corrected to `/Logo.png`. Navbar brand group
-  is now two marks — `/Logo.png` | `/Partner_Logo.jpg` — with a slim vertical `|` divider between
-  them (the old `السكن الجامعي` text label was replaced by the partner logo). Both images use
-  `object-contain` with balanced `h-9`/`sm:h-10` and max-width caps so neither distorts or clips;
-  the existing group spacing, RTL alignment and mobile/desktop responsiveness are unchanged, and
-  nav links/auth controls are untouched. Footer retains the `/Logo.png` + `السكن الجامعي` brand.
+  is two marks — `/Logo.png` | `/Partner_Logo.jpg` — with a slim vertical `|` divider between them;
+  no deleted/stale logo path remains. Both images use `object-contain` with balanced `h-9`/`sm:h-10`
+  and max-width caps so neither distorts or clips; spacing, RTL alignment and responsiveness are
+  unchanged, and nav links/auth controls are untouched. Footer retains `/Logo.png` + `السكن الجامعي`.
+- **Logo cache fix:** the navbar brand `Image`s now use **`unoptimized`**, serving the exact files
+  from `public/` directly. The old Wamy logo could keep appearing after a logo file was deleted
+  because Next.js's image optimizer cached the old bytes under `/_next/image?url=%2FLogo.png`
+  (`.next/dev/cache/images`). Those stale cached images/chunks were cleared. `public/` currently
+  contains `Logo.png` (Wamy), `Logo-Rounded.png` (alternate rounded Wamy mark) and
+  `Partner_Logo.jpg` (raz partner). `AGENTS.md` records `/Logo.png` as the canonical Wamy file.
 - `(root)/Home/WelcomeMessage.tsx` — missing jpegs replaced with existing `/hero-building.jpeg`.
 - **Homepage section styling convention:** no horizontal dividers/borders between landing sections —
   removed `border-b` from Hero, About/welcome and Facilities `<section>` roots, and the internal
@@ -585,10 +590,11 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   `Access-Control-Allow-Origin`, `Access-Control-Allow-Headers: Content-Type, Authorization, X-Access-Token`,
   and `Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS` — also on error responses.
   Verified locally with origin `https://wamy-gray.vercel.app` (204 allowed, unknown origin 403).
-- Logo asset: `public/Logo.png` is the real filename (capital L); Navbar/Footer now reference
-  `/Logo.png` (the previous lowercase `/logo.png` 404'd on Linux/Vercel and made
-  `/_next/image` return 400). Missing welcome-section jpegs now use the existing
-  `/hero-building.jpeg`.
+- Logo asset: `public/Logo.png` is the canonical Wamy filename (capital L); Navbar/Footer reference
+  `/Logo.png` (the lowercase `/logo.png` 404'd on Linux/Vercel) and the navbar also uses
+  `/Partner_Logo.jpg`. Both navbar brand images are `unoptimized` to avoid stale `_next/image`
+  cache serving an old/deleted logo; stale `.next/dev/cache/images` was cleared. Missing
+  welcome-section jpegs use the existing `/hero-building.jpeg`.
 - `auth.ts` sets `baseURL`/`trustedOrigins` and JWT plugin `issuer`/`audience`; `auth-client.ts`
   uses only the public URL plus `jwtClient()`.
 - JWT flow (verified locally): `/api/auth/jwks` → 200 with keys; Better Auth sign-in → 200 with
@@ -657,7 +663,26 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   authenticated dashboard/sidebar. Dead nav
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
+### Layout/styling break — root cause & fix
+- `git status` showed only `AGENTS.md` and `Navbar.tsx` modified; `app/layout.tsx` and
+  `app/globals.css` were clean (identical to HEAD), so no source CSS/Tailwind change caused the break.
+- The unstyled page came from **deleted dev build artifacts**: `.next/dev/static/chunks` (and
+  `.next/dev/server/chunks`) had been removed while the `next dev` server was still running. Its HTML
+  still referenced `/_next/static/chunks/[root-of-the-server]__*.css`, but that file now returned
+  **404**, so the page rendered with no styling. Touching the stylesheet/HMR did not restore it —
+  the dev server had to be restarted.
+- Fix: stopped the `npm run dev` process tree, cleared `.next` fully, ran a clean `npm run build`
+  (which regenerates `.next/types`), restarted `npm run dev`, and verified the page **and** its CSS
+  chunk both return HTTP 200. Layout, RTL, spacing and responsiveness are restored without editing
+  any stylesheet or layout source. Note: a bare `npx tsc --noEmit` right after deleting `.next`
+  reports `LayoutProps` missing — that Next-generated global type returns once `next build` runs.
+- Navbar brand change was kept intact: `/Logo.png` | `/Partner_Logo.jpg` with the `|` divider,
+  `unoptimized` images, same alignment/responsiveness.
+
 ## 6. Verification performed
+- Layout restore milestone: clean `npm run build` + `npx tsc --noEmit` pass; dev server page/CSS 200.
+- Logo cache fix milestone: `npx tsc --noEmit` + `npm run build` pass; Navbar serves `/Logo.png` and
+  `/Partner_Logo.jpg` directly (`unoptimized`), stale `.next` image cache cleared.
 - Navbar partner-logo milestone: `npx tsc --noEmit` + `npm run build` pass; `/Logo.png | /Partner_Logo.jpg`
   brand group with divider, responsive object-contain sizing, nav/auth controls unchanged.
 - Points triangle milestone: `npx tsc --noEmit` + `npm run build` pass; ScoreHistory uses solid green

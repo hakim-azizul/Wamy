@@ -61,13 +61,15 @@ export default function AppNavbar() {
             )}
           </button>
 
-          {/* দুটি ব্র্যান্ড মার্ক: /Logo.png | /Partner_Logo.jpg */}
+          {/* ব্র্যান্ড মার্ক: /Logo.png | /Partner_Logo.jpg — unoptimized so stale
+              _next/image cache can never serve an old/deleted logo variant. */}
           <Link href="/" className="flex items-center gap-3">
             <Image
               src="/Logo.png"
               alt="WAMY Logo"
               width={160}
               height={50}
+              unoptimized
               className="h-9 w-auto max-w-[120px] object-contain sm:h-10 sm:max-w-[160px]"
             />
             <span aria-hidden="true" className="h-8 w-px shrink-0 bg-[#B9A988] sm:h-9" />
@@ -76,6 +78,7 @@ export default function AppNavbar() {
               alt="شريك السكن الجامعي"
               width={120}
               height={50}
+              unoptimized
               className="h-9 w-auto max-w-[100px] object-contain sm:h-10 sm:max-w-[130px]"
             />
           </Link>
