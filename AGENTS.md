@@ -382,7 +382,12 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   keeps role guard, and **surfaces auth/network/CORS failures** in an RTL error card with
   Retry / Login actions instead of silently redirecting. Logout shows `toast.success` before the
   existing `/signin` redirect; no navigation/redirect flow was changed.
-- `(root)/shared/Navbar.tsx` + `Footer.tsx` — logo src corrected to `/Logo.png`.
+- `(root)/shared/Navbar.tsx` + `Footer.tsx` — logo src corrected to `/Logo.png`. Navbar brand group
+  is now two marks — `/Logo.png` | `/Partner_Logo.jpg` — with a slim vertical `|` divider between
+  them (the old `السكن الجامعي` text label was replaced by the partner logo). Both images use
+  `object-contain` with balanced `h-9`/`sm:h-10` and max-width caps so neither distorts or clips;
+  the existing group spacing, RTL alignment and mobile/desktop responsiveness are unchanged, and
+  nav links/auth controls are untouched. Footer retains the `/Logo.png` + `السكن الجامعي` brand.
 - `(root)/Home/WelcomeMessage.tsx` — missing jpegs replaced with existing `/hero-building.jpeg`.
 - **Homepage section styling convention:** no horizontal dividers/borders between landing sections —
   removed `border-b` from Hero, About/welcome and Facilities `<section>` roots, and the internal
@@ -653,6 +658,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   anchors (`#gallery`, `#apply`, `#faq`) were removed. Roles, routes and RTL styling are unchanged.
 
 ## 6. Verification performed
+- Navbar partner-logo milestone: `npx tsc --noEmit` + `npm run build` pass; `/Logo.png | /Partner_Logo.jpg`
+  brand group with divider, responsive object-contain sizing, nav/auth controls unchanged.
 - Points triangle milestone: `npx tsc --noEmit` + `npm run build` pass; ScoreHistory uses solid green
   up / red down SVG triangles, row layout unchanged.
 - Sonner milestone: `npx tsc --noEmit` + `npm run build` pass (also with `--noUnusedLocals

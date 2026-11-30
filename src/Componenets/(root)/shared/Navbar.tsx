@@ -21,7 +21,7 @@ export default function AppNavbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-[#EBE2CA]/95 backdrop-blur-md border-b border-[#D5C9AE]">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        {/* ডান পাশের অংশ: মোবাইল মেনু বাটন + লোগো + السكن الجامعي */}
+        {/* ডান পাশের অংশ: মোবাইল মেনু বাটন + লোগো + partner লোগো */}
         <div className="flex items-center gap-3">
           {/* মোবাইল মেনু টগল বাটন */}
           <button
@@ -61,21 +61,23 @@ export default function AppNavbar() {
             )}
           </button>
 
-          {/* লোগোর জায়গা ও ব্র্যান্ড নাম */}
+          {/* দুটি ব্র্যান্ড মার্ক: /Logo.png | /Partner_Logo.jpg */}
           <Link href="/" className="flex items-center gap-3">
             <Image
               src="/Logo.png"
               alt="WAMY Logo"
               width={160}
               height={50}
-              className="h-10 w-auto object-contain"
+              className="h-9 w-auto max-w-[120px] object-contain sm:h-10 sm:max-w-[160px]"
             />
-            <span
-              style={{ fontFamily: "var(--font-cairo), sans-serif" }}
-              className="border-r border-[#B9A988] pr-3 text-base font-bold text-[#3E5E4D] sm:text-lg"
-            >
-              السكن الجامعي
-            </span>
+            <span aria-hidden="true" className="h-8 w-px shrink-0 bg-[#B9A988] sm:h-9" />
+            <Image
+              src="/Partner_Logo.jpg"
+              alt="شريك السكن الجامعي"
+              width={120}
+              height={50}
+              className="h-9 w-auto max-w-[100px] object-contain sm:h-10 sm:max-w-[130px]"
+            />
           </Link>
         </div>
 
