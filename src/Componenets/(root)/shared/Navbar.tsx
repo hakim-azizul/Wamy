@@ -70,7 +70,7 @@ export default function AppNavbar() {
               width={160}
               height={50}
               unoptimized
-              className="h-9 w-auto max-w-[120px] object-contain sm:h-10 sm:max-w-[160px]"
+              className="h-9 w-auto max-w-30 object-contain sm:h-10 sm:max-w-40"
             />
             <span aria-hidden="true" className="h-8 w-px shrink-0 bg-[#B9A988] sm:h-9" />
             <Image
@@ -79,7 +79,7 @@ export default function AppNavbar() {
               width={120}
               height={50}
               unoptimized
-              className="h-9 w-auto max-w-[100px] object-contain sm:h-10 sm:max-w-[130px]"
+              className="h-9 w-auto max-w-25 object-contain sm:h-10 sm:max-w-32.5"
             />
           </Link>
         </div>

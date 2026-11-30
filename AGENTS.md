@@ -333,7 +333,12 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   cached one is missing/near expiry; `apiFetch` always sends `Authorization: Bearer <token>`.
 - `src/Componenets/(root)/shared/SignInForm.tsx` — signs in via `authClient.signIn.email()`,
   fetches the JWT and stores it before navigating to `/dashboard`; sign-in success/failures use
-  `toast.success` / `toast.error` instead of an inline error card.
+  `toast.success` / `toast.error` instead of an inline error card. The password field has an
+  RTL trailing-side (physical left) show/hide toggle: `showPassword` defaults to `false`, the input
+  switches `type="password"` ↔ `"text"`, a `type="button"` uses `Eye`/`EyeOff` lucide icons with
+  Arabic `aria-label`/`title` («إظهار كلمة المرور» / «إخفاء كلمة المرور»). The icon is absolutely
+  centered inside a `relative` wrapper and `pl-12` on the LTR input prevents text overlap — input
+  height, border/focus styling and responsiveness are unchanged.
 - `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts` — Better Auth client/handler with
   `jwtClient()`; `SignInForm` signs in through `/api/auth/sign-in/email` and stores the JWT — it no
   longer calls the removed Express `/api/auth/login` route (which returns 410). `apiFetch<T>()` uses
@@ -680,6 +685,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   `unoptimized` images, same alignment/responsiveness.
 
 ## 6. Verification performed
+- Password toggle milestone: `npx tsc --noEmit` + `npm run build` pass; RTL show/hide toggle added
+  to the sign-in password field without changing validation, auth flow or input styling.
 - Layout restore milestone: clean `npm run build` + `npx tsc --noEmit` pass; dev server page/CSS 200.
 - Logo cache fix milestone: `npx tsc --noEmit` + `npm run build` pass; Navbar serves `/Logo.png` and
   `/Partner_Logo.jpg` directly (`unoptimized`), stale `.next` image cache cleared.
