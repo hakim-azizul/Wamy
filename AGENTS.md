@@ -401,6 +401,14 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   all three landing headings — Hero «بيت أمن - لقادة المستقبل», About «والانتماء.» and Facilities
   «في مكان واحد.» — keeping the darker `text-[#132F20]` accent. The navbar `nav-link-underline`
   active-link indicator and all buttons/badges are untouched.
+- **`أهداف السكن` section:** `(root)/Home/Objectives.tsx` renders four objective cards in a
+  `grid-cols-1 md:grid-cols-2` RTL grid with numbered `1`–`4` badges, the same
+  `rounded-3xl border border-[#D5C9AE] bg-[#FAF7F2] p-7 shadow-sm` feature-card styling and hover
+  treatment as Facilities. Heading «أهداف السكن الندوة الجامعي بمصر» uses the standard Cairo
+  `text-3xl sm:text-4xl lg:text-[42px]` styling with **no red underline**, plus an «أهدافنا» pill.
+  Background `bg-[#F4EFE2]` alternates cleanly with the preceding Facilities gradient and the
+  Footer gradient. Mounted last in `app/(root)/page.tsx`, i.e. directly above `<Footer />`. Navbar,
+  existing sections and Footer were not changed.
 - **Logo cache fix:** the navbar brand `Image`s now use **`unoptimized`**, serving the exact files
   from `public/` directly. The old Wamy logo could keep appearing after a logo file was deleted
   because Next.js's image optimizer cached the old bytes under `/_next/image?url=%2FLogo.png`
@@ -694,6 +702,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   `unoptimized` images, same alignment/responsiveness.
 
 ## 6. Verification performed
+- Objectives section milestone: `npx tsc --noEmit` + `npm run build` pass; four RTL cards added
+  above the footer with existing palette/card styling, no heading underline.
 - Wamy logo scale-up: `npx tsc --noEmit` + `npm run build` pass; `/Logo.png` now `h-9 sm:h-12`,
   partner logo/divider/layout unchanged.
 - Navbar/home visual fix: `npx tsc --noEmit` + `npm run build` pass; partner logo path corrected to
