@@ -401,14 +401,16 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   all three landing headings — Hero «بيت أمن - لقادة المستقبل», About «والانتماء.» and Facilities
   «في مكان واحد.» — keeping the darker `text-[#132F20]` accent. The navbar `nav-link-underline`
   active-link indicator and all buttons/badges are untouched.
-- **`أهداف السكن` section:** `(root)/Home/Objectives.tsx` renders four objective cards in a
-  `grid-cols-1 md:grid-cols-2` RTL grid with numbered `1`–`4` badges, the same
-  `rounded-3xl border border-[#D5C9AE] bg-[#FAF7F2] p-7 shadow-sm` feature-card styling and hover
-  treatment as Facilities. Heading «أهداف السكن الندوة الجامعي بمصر» uses the standard Cairo
-  `text-3xl sm:text-4xl lg:text-[42px]` styling with **no red underline**, plus an «أهدافنا» pill.
-  Background `bg-[#F4EFE2]` alternates cleanly with the preceding Facilities gradient and the
-  Footer gradient. Mounted last in `app/(root)/page.tsx`, i.e. directly above `<Footer />`. Navbar,
-  existing sections and Footer were not changed.
+- **`أهداف السكن` section:** `(root)/Home/Objectives.tsx` was redesigned into a distinct editorial
+  pillar layout so it does not repeat the Facilities feature boxes: clean warm-paper background
+  `bg-[#FAF7F2]` (vs Facilities' sand gradient), a solid forest-green «أهدافنا» pill, and four
+  `rounded-2xl` panels with a subtle **start-side (right in RTL) forest-green accent bar**
+  (`border-r-4 border-r-[#1E4831]`), prominent Cairo index `01`–`04` in forest tint, generous
+  `p-7 sm:p-9` breathing room and restrained hover feedback (lift + white surface + shadow).
+  Arabic titles/descriptions are unchanged; heading «أهداف السكن الندوة الجامعي بمصر» keeps the
+  standard Cairo `text-3xl sm:text-4xl lg:text-[42px]` styling with **no red underline**. Still
+  `grid-cols-1 md:grid-cols-2` with `gap-6 sm:gap-8`, `dir="rtl"`, and mounted last in
+  `app/(root)/page.tsx` directly above `<Footer />`. Navbar, preceding sections and Footer untouched.
 - **Logo cache fix:** the navbar brand `Image`s now use **`unoptimized`**, serving the exact files
   from `public/` directly. The old Wamy logo could keep appearing after a logo file was deleted
   because Next.js's image optimizer cached the old bytes under `/_next/image?url=%2FLogo.png`
@@ -702,6 +704,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   `unoptimized` images, same alignment/responsiveness.
 
 ## 6. Verification performed
+- Objectives redesign milestone: `npx tsc --noEmit` + `npm run build` pass; distinct editorial
+  pillar layout with warm-paper background, `01`–`04` indices and start-side green accent bars.
 - Objectives section milestone: `npx tsc --noEmit` + `npm run build` pass; four RTL cards added
   above the footer with existing palette/card styling, no heading underline.
 - Wamy logo scale-up: `npx tsc --noEmit` + `npm run build` pass; `/Logo.png` now `h-9 sm:h-12`,

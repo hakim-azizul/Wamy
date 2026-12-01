@@ -23,10 +23,10 @@ const objectives = [
 
 export default function ObjectivesSection() {
   return (
-    <section id="objectives" dir="rtl" className="bg-[#F4EFE2] py-16 lg:py-24">
+    <section id="objectives" dir="rtl" className="bg-[#FAF7F2] py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col items-start text-right">
-          <span className="mb-2 inline-block rounded-full bg-[#DCE6E0] px-3.5 py-1 text-xs font-bold text-[#1E4831] sm:text-sm">
+          <span className="mb-3 inline-block rounded-full bg-[#1E4831] px-3.5 py-1 text-xs font-bold text-[#F9F5EC] sm:text-sm">
             أهدافنا
           </span>
 
@@ -35,24 +35,29 @@ export default function ObjectivesSection() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2">
           {objectives.map((objective, index) => (
-            <div
+            <article
               key={objective.title}
-              className="group flex flex-col items-end rounded-3xl border border-[#D5C9AE] bg-[#FAF7F2] p-7 text-right shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#1E4831]/40 hover:bg-white hover:shadow-md"
+              className="group flex flex-row items-start gap-5 rounded-2xl border border-[#D5C9AE]/70 border-r-4 border-r-[#1E4831] bg-[#F9F5EC]/70 p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1E4831]/30 hover:border-r-[#132F20] hover:bg-white hover:shadow-md sm:gap-6 sm:p-9"
             >
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#1E4831]/15 bg-[#DCE6E0] text-lg font-extrabold text-[#1E4831] transition-colors duration-300 group-hover:bg-[#1E4831] group-hover:text-[#FAF7F2]">
-                {index + 1}
+              <span
+                aria-hidden="true"
+                style={{ fontFamily: "var(--font-cairo), sans-serif" }}
+                className="shrink-0 text-4xl font-extrabold leading-none text-[#DCE6E0] transition-colors duration-300 group-hover:text-[#B9A988] sm:text-5xl"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+
+              <div className="min-w-0">
+                <h3 className="mb-3 text-lg font-extrabold text-[#1E4831] sm:text-xl">
+                  {objective.title}
+                </h3>
+                <p className="text-sm leading-[1.9] text-[#3E5E4D]">
+                  {objective.description}
+                </p>
               </div>
-
-              <h3 className="mb-2.5 text-lg font-extrabold text-[#1E4831] sm:text-xl">
-                {objective.title}
-              </h3>
-
-              <p className="text-sm leading-relaxed text-[#3E5E4D]">
-                {objective.description}
-              </p>
-            </div>
+            </article>
           ))}
         </div>
       </div>
