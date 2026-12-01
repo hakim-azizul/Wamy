@@ -61,25 +61,25 @@ export default function AppNavbar() {
             )}
           </button>
 
-          {/* ব্র্যান্ড মার্ক: /Logo.png | /Partner_Logo.jpg — unoptimized so stale
-              _next/image cache can never serve an old/deleted logo variant. */}
+          {/* ব্র্যান্ড মার্ক: /Logo.png | /Partner_Logo.png — exact filenames in public/.
+              unoptimized serves them directly so no stale _next/image cache is used. */}
           <Link href="/" className="flex items-center gap-3">
             <Image
               src="/Logo.png"
               alt="WAMY Logo"
-              width={160}
-              height={50}
+              width={200}
+              height={82}
               unoptimized
-              className="h-9 w-auto max-w-30 object-contain sm:h-10 sm:max-w-40"
+              className="h-9 w-auto max-w-36 object-contain sm:h-12 sm:max-w-48"
             />
             <span aria-hidden="true" className="h-8 w-px shrink-0 bg-[#B9A988] sm:h-9" />
             <Image
-              src="/Partner_Logo.jpg"
+              src="/Partner_Logo.png"
               alt="شريك السكن الجامعي"
-              width={120}
-              height={50}
+              width={240}
+              height={38}
               unoptimized
-              className="h-9 w-auto max-w-25 object-contain sm:h-10 sm:max-w-32.5"
+              className="h-8 w-auto max-w-44 object-contain sm:h-9 sm:max-w-56"
             />
           </Link>
         </div>

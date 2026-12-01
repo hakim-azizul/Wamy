@@ -19,7 +19,7 @@ export default function HeroSection() {
 
             <h1 className="mb-6 text-3xl font-extrabold leading-[1.35] text-[#1E4831] sm:text-4xl lg:text-5xl">
               الندوة العالمية للشباب الإسلامي - بمصر <br />
-              <span className="text-[#132F20] underline decoration-[#DE2F2C]/65 decoration-4 underline-offset-8">
+              <span className="text-[#132F20]">
                 بيت أمن - لقادة المستقبل
               </span>
             </h1>

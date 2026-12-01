@@ -19,7 +19,7 @@ export default function WelcomeMessage() {
 
             <h2 className="text-3xl font-extrabold leading-[1.3] text-[#1E4831] sm:text-4xl lg:text-[42px]">
               مجتمع قائم على الثقة والإيمان{" "}
-              <span className="text-[#132F20] underline decoration-[#DE2F2C]/65 decoration-4 underline-offset-8">
+              <span className="text-[#132F20]">
                 والانتماء.
               </span>
             </h2>

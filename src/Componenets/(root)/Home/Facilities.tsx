@@ -70,7 +70,7 @@ export default function FacilitiesSection() {
 
           <h2 className="text-3xl font-extrabold leading-[1.3] text-[#1E4831] sm:text-4xl lg:text-[42px]">
             كل ما يحتاجه الطالب،{" "}
-            <span className="text-[#132F20] underline decoration-[#DE2F2C]/65 decoration-4 underline-offset-8">
+            <span className="text-[#132F20]">
               في مكان واحد.
             </span>
           </h2>

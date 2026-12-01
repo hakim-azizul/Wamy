@@ -388,16 +388,25 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   Retry / Login actions instead of silently redirecting. Logout shows `toast.success` before the
   existing `/signin` redirect; no navigation/redirect flow was changed.
 - `(root)/shared/Navbar.tsx` + `Footer.tsx` — logo src corrected to `/Logo.png`. Navbar brand group
-  is two marks — `/Logo.png` | `/Partner_Logo.jpg` — with a slim vertical `|` divider between them;
-  no deleted/stale logo path remains. Both images use `object-contain` with balanced `h-9`/`sm:h-10`
-  and max-width caps so neither distorts or clips; spacing, RTL alignment and responsiveness are
-  unchanged, and nav links/auth controls are untouched. Footer retains `/Logo.png` + `السكن الجامعي`.
+  is two marks — `/Logo.png` | `/Partner_Logo.png` — with a slim vertical `|` divider between them;
+  no deleted/stale logo path remains. The partner asset is **`Partner_Logo.png`** (not `.jpg`) — the
+  stale `.jpg` path produced a broken-image icon. Wamy was then scaled up slightly to
+  `h-9 sm:h-12 max-w-36 sm:max-w-48` (from `h-8 sm:h-10`) so it reads as the prominent brand mark;
+  the much wider partner mark is unchanged at `h-8 sm:h-9 max-w-44 sm:max-w-56`. Both use
+  `object-contain` (no distortion/clipping) and `w-auto` keeps the natural aspect ratios. The
+  vertical divider, group spacing, RTL alignment, navbar padding, responsiveness, nav links and
+  auth controls are unchanged. Footer retains `/Logo.png` + `السكن الجامعي`.
+- **Home page heading underlines removed:** the decorative red underline bar (`underline
+  decoration-[#DE2F2C]/65 decoration-4 underline-offset-8`) was removed from the emphasized span in
+  all three landing headings — Hero «بيت أمن - لقادة المستقبل», About «والانتماء.» and Facilities
+  «في مكان واحد.» — keeping the darker `text-[#132F20]` accent. The navbar `nav-link-underline`
+  active-link indicator and all buttons/badges are untouched.
 - **Logo cache fix:** the navbar brand `Image`s now use **`unoptimized`**, serving the exact files
   from `public/` directly. The old Wamy logo could keep appearing after a logo file was deleted
   because Next.js's image optimizer cached the old bytes under `/_next/image?url=%2FLogo.png`
   (`.next/dev/cache/images`). Those stale cached images/chunks were cleared. `public/` currently
   contains `Logo.png` (Wamy), `Logo-Rounded.png` (alternate rounded Wamy mark) and
-  `Partner_Logo.jpg` (raz partner). `AGENTS.md` records `/Logo.png` as the canonical Wamy file.
+  `Partner_Logo.png` (raz partner). `AGENTS.md` records `/Logo.png` as the canonical Wamy file.
 - `(root)/Home/WelcomeMessage.tsx` — missing jpegs replaced with existing `/hero-building.jpeg`.
 - **Homepage section styling convention:** no horizontal dividers/borders between landing sections —
   removed `border-b` from Hero, About/welcome and Facilities `<section>` roots, and the internal
@@ -597,7 +606,7 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   Verified locally with origin `https://wamy-gray.vercel.app` (204 allowed, unknown origin 403).
 - Logo asset: `public/Logo.png` is the canonical Wamy filename (capital L); Navbar/Footer reference
   `/Logo.png` (the lowercase `/logo.png` 404'd on Linux/Vercel) and the navbar also uses
-  `/Partner_Logo.jpg`. Both navbar brand images are `unoptimized` to avoid stale `_next/image`
+  `/Partner_Logo.png`. Both navbar brand images are `unoptimized` to avoid stale `_next/image`
   cache serving an old/deleted logo; stale `.next/dev/cache/images` was cleared. Missing
   welcome-section jpegs use the existing `/hero-building.jpeg`.
 - `auth.ts` sets `baseURL`/`trustedOrigins` and JWT plugin `issuer`/`audience`; `auth-client.ts`
@@ -681,16 +690,20 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   chunk both return HTTP 200. Layout, RTL, spacing and responsiveness are restored without editing
   any stylesheet or layout source. Note: a bare `npx tsc --noEmit` right after deleting `.next`
   reports `LayoutProps` missing — that Next-generated global type returns once `next build` runs.
-- Navbar brand change was kept intact: `/Logo.png` | `/Partner_Logo.jpg` with the `|` divider,
+- Navbar brand change was kept intact: `/Logo.png` | `/Partner_Logo.png` with the `|` divider,
   `unoptimized` images, same alignment/responsiveness.
 
 ## 6. Verification performed
+- Wamy logo scale-up: `npx tsc --noEmit` + `npm run build` pass; `/Logo.png` now `h-9 sm:h-12`,
+  partner logo/divider/layout unchanged.
+- Navbar/home visual fix: `npx tsc --noEmit` + `npm run build` pass; partner logo path corrected to
+  `/Partner_Logo.png` with balanced sizing, red underlines removed from the three landing headings.
 - Password toggle milestone: `npx tsc --noEmit` + `npm run build` pass; RTL show/hide toggle added
   to the sign-in password field without changing validation, auth flow or input styling.
 - Layout restore milestone: clean `npm run build` + `npx tsc --noEmit` pass; dev server page/CSS 200.
 - Logo cache fix milestone: `npx tsc --noEmit` + `npm run build` pass; Navbar serves `/Logo.png` and
-  `/Partner_Logo.jpg` directly (`unoptimized`), stale `.next` image cache cleared.
-- Navbar partner-logo milestone: `npx tsc --noEmit` + `npm run build` pass; `/Logo.png | /Partner_Logo.jpg`
+  `/Partner_Logo.png` directly (`unoptimized`), stale `.next` image cache cleared.
+- Navbar partner-logo milestone: `npx tsc --noEmit` + `npm run build` pass; `/Logo.png | /Partner_Logo.png`
   brand group with divider, responsive object-contain sizing, nav/auth controls unchanged.
 - Points triangle milestone: `npx tsc --noEmit` + `npm run build` pass; ScoreHistory uses solid green
   up / red down SVG triangles, row layout unchanged.
