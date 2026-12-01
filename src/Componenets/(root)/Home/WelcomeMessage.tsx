@@ -55,9 +55,9 @@ export default function WelcomeMessage() {
 
           {/* One clean framed image (second column in RTL) */}
           <div className="about-reveal about-reveal-2 lg:col-span-6">
-            <div className="group relative h-72 w-full overflow-hidden rounded-3xl border border-[#D5C9AE] bg-[#FAF7F2] shadow-md sm:h-96 lg:h-[420px]">
+            <div className="group relative h-72 w-full overflow-hidden rounded-3xl border border-[#D5C9AE] bg-[#FAF7F2] shadow-md sm:h-96 lg:h-105">
               <Image
-                src="/hero-building.jpeg"
+                src="/islam.jpg"
                 alt="المبنى الرئيسي لسكن وامي الطلابي"
                 fill
                 unoptimized
