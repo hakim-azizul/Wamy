@@ -395,7 +395,13 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   the much wider partner mark is unchanged at `h-8 sm:h-9 max-w-44 sm:max-w-56`. Both use
   `object-contain` (no distortion/clipping) and `w-auto` keeps the natural aspect ratios. The
   vertical divider, group spacing, RTL alignment, navbar padding, responsiveness, nav links and
-  auth controls are unchanged. Footer retains `/Logo.png` + `السكن الجامعي`.
+  auth controls are unchanged. The Footer brand was then aligned with the navbar: `/Logo.png` |
+  vertical divider | `/Partner_Logo.png` (the old `السكن الجامعي` text removed), with compact
+  `object-contain` sizing (`h-7/h-9` Wamy, `h-6/h-7` partner). Both navbar logos were scaled down
+  for mobile fit — Wamy `h-7 sm:h-10 max-w-28 sm:max-w-40`, partner `h-5 sm:h-8 max-w-32 sm:max-w-48`,
+  divider `h-7 sm:h-8`, group gap `gap-2 sm:gap-3` — so the hamburger button, both marks and the
+  divider fit inside narrow viewports without clipping or horizontal overflow. Note: there is no
+  `Partner_Logo.jpg` in `public/`; the canonical partner file is **`Partner_Logo.png`**.
 - **Home page heading underlines removed:** the decorative red underline bar (`underline
   decoration-[#DE2F2C]/65 decoration-4 underline-offset-8`) was removed from the emphasized span in
   all three landing headings — Hero «بيت أمن - لقادة المستقبل», About «والانتماء.» and Facilities
@@ -418,6 +424,21 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   contains `Logo.png` (Wamy), `Logo-Rounded.png` (alternate rounded Wamy mark) and
   `Partner_Logo.png` (raz partner). `AGENTS.md` records `/Logo.png` as the canonical Wamy file.
 - `(root)/Home/WelcomeMessage.tsx` — missing jpegs replaced with existing `/hero-building.jpeg`.
+  «عن السكن» copy updated: **رسالتنا** now reads «تتمثل رسالة سكن الندوة الجامعي بمصر في " تقديم
+  خدمات متكاملة لطلاب الوافدين تضمن لهم الراحة والدعم النفسي والاجتماعي في بيئة تعزز القيم التربوية
+  والتعايش الايجابي ".»; **رؤيتنا** now reads «تتمثل رؤية سكن الندوة بمصر في " أن يكون سكن الندوة
+  الجامعي نموذجاً يُحتذى به في مساعدة الطلاب الوافدين على التميز العلمي والتفوق الدراسي علي المستوي
+  الدولي".»; the role under «د. إسلام عيسى» is now «المنسق التعليمي للمنح في مصر». Text is rendered
+  via JS string literals to preserve the embedded quotes/spacing verbatim. The section was then
+  refactored to a compact single-image layout: the 3-image collage and the historical
+  «ما بدأ كمبنى سكني واحد...» paragraph were removed; one framed `/hero-building.jpeg` with
+  `object-cover`, rounded corners, subtle border/shadow and a forest gradient caption remains.
+  Padding tightened to `py-12 lg:py-16`, grid gap to `gap-8 lg:gap-12`, and heading size to
+  `text-3xl sm:text-4xl lg:text-[38px]`. «رسالتنا» / «رؤيتنا» use small forest accent bars; the
+  director block is a clean name + tinted role pill. Added staggered `about-reveal` entrance
+  keyframes in `globals.css` (`about-rise`, delays 1–3) plus a gentle image hover zoom, all
+  disabled under `prefers-reduced-motion`. RTL, palette, typography and the exact copy are intact;
+  no red underline.
 - **Homepage section styling convention:** no horizontal dividers/borders between landing sections —
   removed `border-b` from Hero, About/welcome and Facilities `<section>` roots, and the internal
   `border-t` above the director note in About. Vertical `py-*` spacing is preserved so sections flow
@@ -704,6 +725,12 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   `unoptimized` images, same alignment/responsiveness.
 
 ## 6. Verification performed
+- About refactor milestone: `npx tsc --noEmit` + `npm run build` pass; single framed image, compact
+  spacing, staggered entrance + hover zoom with reduced-motion fallback, copy unchanged.
+- Brand marks milestone: `npx tsc --noEmit` + `npm run build` pass; Footer shows Wamy | divider |
+  partner logo, navbar logos scaled down for mobile fit.
+- About copy milestone: `npx tsc --noEmit` + `npm run build` pass; vision/mission/role strings updated
+  verbatim with layout, gallery and RTL untouched.
 - Objectives redesign milestone: `npx tsc --noEmit` + `npm run build` pass; distinct editorial
   pillar layout with warm-paper background, `01`–`04` indices and start-side green accent bars.
 - Objectives section milestone: `npx tsc --noEmit` + `npm run build` pass; four RTL cards added

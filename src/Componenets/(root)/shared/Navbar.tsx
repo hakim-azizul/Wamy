@@ -62,24 +62,24 @@ export default function AppNavbar() {
           </button>
 
           {/* ব্র্যান্ড মার্ক: /Logo.png | /Partner_Logo.png — exact filenames in public/.
-              unoptimized serves them directly so no stale _next/image cache is used. */}
-          <Link href="/" className="flex items-center gap-3">
+              Compact on mobile so the menu button + divider fit without overflow. */}
+          <Link href="/" className="flex items-center gap-2 sm:gap-3">
             <Image
               src="/Logo.png"
               alt="WAMY Logo"
               width={200}
               height={82}
               unoptimized
-              className="h-9 w-auto max-w-36 object-contain sm:h-12 sm:max-w-48"
+              className="h-7 w-auto max-w-28 object-contain sm:h-10 sm:max-w-40"
             />
-            <span aria-hidden="true" className="h-8 w-px shrink-0 bg-[#B9A988] sm:h-9" />
+            <span aria-hidden="true" className="h-7 w-px shrink-0 bg-[#B9A988] sm:h-8" />
             <Image
               src="/Partner_Logo.png"
               alt="شريك السكن الجامعي"
               width={240}
               height={38}
               unoptimized
-              className="h-8 w-auto max-w-44 object-contain sm:h-9 sm:max-w-56"
+              className="h-5 w-auto max-w-32 object-contain sm:h-8 sm:max-w-48"
             />
           </Link>
         </div>

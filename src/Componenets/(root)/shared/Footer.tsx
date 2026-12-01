@@ -26,14 +26,16 @@ export default function Footer() {
                 alt="WAMY Logo"
                 width={150}
                 height={46}
-                className="h-8 w-auto object-contain md:h-10"
+                className="h-7 w-auto max-w-24 object-contain md:h-9 md:max-w-32"
               />
-              <span
-                style={{ fontFamily: "var(--font-cairo), sans-serif" }}
-                className="border-r border-[#B9A988] pr-3 text-sm font-bold text-[#1E4831] md:text-base lg:text-lg"
-              >
-                السكن الجامعي
-              </span>
+              <span aria-hidden="true" className="h-7 w-px shrink-0 bg-[#B9A988] md:h-8" />
+              <Image
+                src="/Partner_Logo.png"
+                alt="شريك السكن الجامعي"
+                width={240}
+                height={38}
+                className="h-6 w-auto max-w-36 object-contain md:h-7 md:max-w-44"
+              />
             </Link>
 
             <p className="max-w-md text-xs leading-relaxed text-[#3E5E4D] md:text-sm">
