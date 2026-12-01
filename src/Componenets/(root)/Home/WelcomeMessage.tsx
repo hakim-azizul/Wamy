@@ -4,11 +4,11 @@ import Image from "next/image";
 
 export default function WelcomeMessage() {
   return (
-    <section id="about" dir="rtl" className="bg-[#F4EFE2] py-12 lg:py-16">
+    <section id="about" dir="rtl" className="bg-[#FAF7F2] py-10 lg:py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Blog content (first column in RTL): about label, heading, message, vision, director */}
-          <div className="flex flex-col items-start lg:col-span-6">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Content: first when stacked on mobile, LEFT (end in RTL) on large screens */}
+          <div className="order-1 flex flex-col items-start lg:order-2 lg:col-span-6">
             <span className="about-reveal inline-block rounded-full bg-[#DCE6E0] px-3.5 py-1 text-xs font-bold tracking-wide text-[#1E4831] sm:text-sm">
               عن السكن
             </span>
@@ -53,8 +53,8 @@ export default function WelcomeMessage() {
             </div>
           </div>
 
-          {/* One clean framed image (second column in RTL) */}
-          <div className="about-reveal about-reveal-2 lg:col-span-6">
+          {/* One clean framed image: RIGHT (start in RTL) on large screens */}
+          <div className="about-reveal about-reveal-2 order-2 lg:order-1 lg:col-span-6">
             <div className="group relative h-72 w-full overflow-hidden rounded-3xl border border-[#D5C9AE] bg-[#FAF7F2] shadow-md sm:h-96 lg:h-105">
               <Image
                 src="/islam.jpg"

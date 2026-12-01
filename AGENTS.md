@@ -431,14 +431,16 @@ Common fields: `_id`, `userId`, `isCompleted`, `createdAt`, `updatedAt`.
   الدولي".»; the role under «د. إسلام عيسى» is now «المنسق التعليمي للمنح في مصر». Text is rendered
   via JS string literals to preserve the embedded quotes/spacing verbatim. The section was then
   refactored to a compact single-image layout: the 3-image collage and the historical
-  «ما بدأ كمبنى سكني واحد...» paragraph were removed; one framed `/hero-building.jpeg` with
-  `object-cover`, rounded corners, subtle border/shadow and a forest gradient caption remains.
-  Padding tightened to `py-12 lg:py-16`, grid gap to `gap-8 lg:gap-12`, and heading size to
-  `text-3xl sm:text-4xl lg:text-[38px]`. «رسالتنا» / «رؤيتنا» use small forest accent bars; the
-  director block is a clean name + tinted role pill. Added staggered `about-reveal` entrance
-  keyframes in `globals.css` (`about-rise`, delays 1–3) plus a gentle image hover zoom, all
-  disabled under `prefers-reduced-motion`. RTL, palette, typography and the exact copy are intact;
-  no red underline.
+  «ما بدأ كمبنى سكني واحد...» paragraph were removed; one framed `/islam.jpg` with `object-cover`,
+  rounded corners, subtle border/shadow and a forest gradient caption «أبطال الندوة العالمية بمصر»
+  remains. To alternate with the Hero above it, the section now uses `bg-[#FAF7F2]` (off-white vs
+  the Hero's sand gradient) and on `lg` the image is on the **right (start in RTL)** while the text
+  block is on the **left (end in RTL)** via `order-2 lg:order-1` / `order-1 lg:order-2`; mobile
+  stays stacked text-then-image. Padding tightened to `py-10 lg:py-14` with `gap-8 lg:gap-10`, and
+  heading size is `text-3xl sm:text-4xl lg:text-[38px]`. «رسالتنا» / «رؤيتنا» use small forest
+  accent bars; the director block is a clean name + tinted role pill. Staggered `about-reveal`
+  entrance keyframes (`about-rise`, delays 1–3) and a gentle image hover zoom are disabled under
+  `prefers-reduced-motion`. RTL, palette, typography and the exact copy are intact; no red underline.
 - **Homepage section styling convention:** no horizontal dividers/borders between landing sections —
   removed `border-b` from Hero, About/welcome and Facilities `<section>` roots, and the internal
   `border-t` above the director note in About. Vertical `py-*` spacing is preserved so sections flow
@@ -725,6 +727,8 @@ Never commit real values. Always **Redeploy** after any Vercel env change.
   `unoptimized` images, same alignment/responsiveness.
 
 ## 6. Verification performed
+- About RTL alternation milestone: `npx tsc --noEmit` + `npm run build` pass; image right / text left
+  on `lg`, compact off-white band, copy and animations unchanged.
 - About refactor milestone: `npx tsc --noEmit` + `npm run build` pass; single framed image, compact
   spacing, staggered entrance + hover zoom with reduced-motion fallback, copy unchanged.
 - Brand marks milestone: `npx tsc --noEmit` + `npm run build` pass; Footer shows Wamy | divider |
