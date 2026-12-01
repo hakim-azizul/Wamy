@@ -65,7 +65,7 @@ export default function WelcomeMessage() {
               />
               <div className="absolute inset-0 bg-linear-to-t from-[#132F20]/70 via-[#132F20]/10 to-transparent" />
               <div className="absolute bottom-4 right-4 z-10 rounded-xl border border-white/15 bg-[#132F20]/85 px-3.5 py-1.5 text-xs font-semibold text-[#FAF7F2] backdrop-blur-sm">
-                المبنى الرئيسي لسكن وامي الطلابي
+                أبطال الندوة العالمية بمصر
               </div>
             </div>
           </div>
